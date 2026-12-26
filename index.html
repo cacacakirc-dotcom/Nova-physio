@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -64,6 +65,13 @@ small{color:#71838c}
 </main>
 <script>
 let patients=[];
+  const SUPABASE_URL = "BURAYA_API_URL";
+const SUPABASE_KEY = "BURAYA_PUBLISHABLE_KEY";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL, "https://bssfdfnkwtzfxszkbbil.supabase.co/rest/v1/" ;
+  SUPABASE_KEY, "sb_publishable_PBFIOYWnR0nf2kgIyDS83A_GfAPVJAy" ;
+);
 function show(id,btn){
 document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
 document.getElementById(id).classList.remove('hidden');
