@@ -82,7 +82,7 @@ document.getElementById('patientList').innerHTML=patients.map(p=>'<div class="pa
 }
 function escapeHtml(s){
 return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
+  }
 </script>
 </body>
 </html>
