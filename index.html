@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nova Physio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f8;color:#172b3a;font-family:Arial,sans-serif}
+header{background:#102c3b;color:white;padding:25px 20px;border-radius:0 0 25px 25px}
+.logo{font-size:25px;font-weight:bold;letter-spacing:1px}
+.logo span{color:#55d6c2}
+header p{color:#b9cbd1;margin-bottom:0}
+main{padding:20px;max-width:850px;margin:auto}
+h2{font-size:20px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:white;padding:18px;border-radius:16px;box-shadow:0 3px 14px #102c3b0d}
+.number{font-size:28px;font-weight:bold;color:#159d91;margin-top:8px}
+nav{display:flex;gap:8px;overflow:auto;margin:20px 0}
+button{border:0;background:#e0e9ed;color:#173747;padding:12px 15px;border-radius:10px;font-weight:bold;white-space:nowrap;cursor:pointer}
+button.active,.primary{background:#159d91;color:white}
+.panel{background:white;border-radius:16px;padding:20px;margin-top:15px}
+input{width:100%;padding:13px;border:1px solid #dce5e9;border-radius:10px;margin:8px 0 14px;font-size:15px}
+.patient{padding:13px 0;border-bottom:1px solid #edf1f3}
+small{color:#71838c}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">NOVA <span>PHYSIO.</span></div>
+<p>Move Better. Live Better.</p>
+</header>
+<main>
+<h2>Fizyoterapist Paneli</h2>
+<p><small>Hoş geldin. İşte kliniğinin genel görünümü.</small></p>
+<div class="cards">
+<div class="card">Toplam Hasta<div class="number" id="count">0</div></div>
+<div class="card">Aktif Program<div class="number">0</div></div>
+</div>
+<nav>
+<button class="active" onclick="show('home',this)">Ana Sayfa</button>
+<button onclick="show('patients',this)">Hastalar</button>
+<button onclick="show('programs',this)">Egzersizler</button>
+</nav>
+<section id="home" class="panel">
+<h2>Nova Physio'ya Hoş Geldin</h2>
+<p>Hastalarını, egzersiz programlarını ve gelişimlerini tek yerden takip et.</p>
+<p><small>Profesyonel fizyoterapi takip sistemi</small></p>
+</section>
+<section id="patients" class="panel hidden">
+<h2>Hasta Yönetimi</h2>
+<label>Hasta adı soyadı</label>
+<input id="patientName" placeholder="Örn. Ahmet Yılmaz">
+<label>Telefon</label>
+<input id="patientPhone" placeholder="Telefon numarası">
+<button class="primary" onclick="addPatient()">Hasta Ekle</button>
+<div id="patientList"></div>
+</section>
+<section id="programs" class="panel hidden">
+<h2>Egzersiz Programları</h2>
+<p>Egzersiz programları modülü hazırlanıyor.</p>
+</section>
+</main>
+<script>
+let patients=[];
+function show(id,btn){
+document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+}
+function addPatient(){
+let name=document.getElementById('patientName').value.trim();
+let phone=document.getElementById('patientPhone').value.trim();
+if(!name){alert('Hasta adını girin.');return;}
+patients.push({name,phone});
+document.getElementById('patientName').value='';
+document.getElementById('patientPhone').value='';
+document.getElementById('count').textContent=patients.length;
+document.getElementById('patientList').innerHTML=patients.map(p=>'<div class="patient"><b>'+escapeHtml(p.name)+'</b><br><small>'+escapeHtml(p.phone)+'</small></div>').join('');
+}
+function escapeHtml(s){
+return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+</script>
+</body>
+</html>
