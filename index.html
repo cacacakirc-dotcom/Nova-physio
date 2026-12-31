@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="tr">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Nova Physio</title>
-<style>
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6f8;color:#172b3a;font-family:Arial,sans-serif}
 header{background:#102c3b;color:white;padding:25px 20px;border-radius:0 0 25px 25px}
@@ -65,12 +66,12 @@ small{color:#71838c}
 </main>
 <script>
 let patients=[];
-  const SUPABASE_URL = "https://bssfdfnkwtzfxszkbbil.supabase.co/rest/v1/";
+const SUPABASE_URL = "https://bssfdfnkwtzfxszkbbil.supabase.co";
 const SUPABASE_KEY = "sb_publishable_PBFIOYWnR0nf2kgIyDS83A_GfAPVJAy";
 
 const db = window.supabase.createClient(
-  SUPABASE_URL, "https://bssfdfnkwtzfxszkbbil.supabase.co/rest/v1/" ;
-  SUPABASE_KEY, "sb_publishable_PBFIOYWnR0nf2kgIyDS83A_GfAPVJAy" ;
+  SUPABASE_URL,
+  SUPABASE_KEY
 );
 function show(id,btn){
 document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
