@@ -238,7 +238,7 @@ btn.classList.add('active');
   loadExercises();
   }
 }
-  async function loadExercises(){
+async function loadExercises(){
   const {data, error} = await db
     .from('exercises')
     .select('*')
@@ -263,7 +263,7 @@ btn.classList.add('active');
       : '';
 
     const video = e.video_url && /^https?:\/\//i.test(e.video_url)
-      ? `<a href="${escapeHtml(e.video_url)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:12px;color:#159d91;font-weight:bold;text-decoration:none;">▶ Egzersiz videosunu izle</a>`
+      ? `<a href="${escapeHtml(e.video_url)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:12px;color:#159d91;font-weight:bold;text-decoration:none;">Egzersiz videosunu izle</a>`
       : '';
 
     return `
@@ -277,16 +277,7 @@ btn.classList.add('active');
       </div>
     `;
   }).join('');
-  }
-
-  list.innerHTML = data.map(e => `
-    <div class="exercise-card">
-      <h3>${escapeHtml(e.name || '')}</h3>
-      <p>${escapeHtml(e.description || '')}</p>
-      <small>${escapeHtml(e.body_region || '')}</small>
-    </div>
-  `).join('');
-  }
+}
   
   async function saveExercise(){
   const name = document.getElementById('exerciseName').value.trim();
