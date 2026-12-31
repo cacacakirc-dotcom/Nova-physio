@@ -79,8 +79,33 @@ display:none;
 <div id="patientList"></div>
 </section>
 <section id="programs" class="panel hidden">
-<h2>Egzersiz Programları</h2>
-<p>Egzersiz programları modülü hazırlanıyor.</p>
+  <h2>Egzersiz Kütüphanesi</h2>
+  <p>Hastalarına özel egzersizleri buradan yönetebilirsin.</p>
+
+  <div class="exercise-form">
+    <h3>Yeni Egzersiz Ekle</h3>
+
+    <label>Egzersiz adı</label>
+    <input id="exerciseName" placeholder="Örn. Quadriceps güçlendirme">
+
+    <label>Açıklama</label>
+    <textarea id="exerciseDescription" placeholder="Egzersiz açıklaması"></textarea>
+
+    <label>Vücut bölgesi</label>
+    <input id="exerciseRegion" placeholder="Örn. Diz">
+
+    <label>Zorluk seviyesi</label>
+    <select id="exerciseDifficulty">
+      <option>Başlangıç</option>
+      <option>Orta</option>
+      <option>İleri</option>
+    </select>
+
+    <button class="primary" onclick="saveExercise()">Egzersizi Kaydet</button>
+  </div>
+
+  <h3>Egzersizlerim</h3>
+  <div id="exerciseList"></div>
 </section>
 </main>
 <script>
@@ -103,7 +128,69 @@ document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
 document.getElementById(id).classList.remove('hidden');
 document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
 btn.classList.add('active');
+  if(id === 'programs'){
+  loadExercises();
+  }
 }
+  async function loadExercises(){
+  const {data, error} = await db
+    .from('exercises')
+    .select('*')
+    .order('created_at', {ascending:false});
+
+  if(error){
+    alert('Egzersizler yüklenemedi: ' + error.message);
+    return;
+  }
+
+  const list = document.getElementById('exerciseList');
+
+  if(!list) return;
+
+  if(!data.length){
+    list.innerHTML = '<p>Henüz egzersiz eklenmedi.</p>';
+    return;
+  }
+
+  list.innerHTML = data.map(e => `
+    <div class="exercise-card">
+      <h3>${escapeHtml(e.name || '')}</h3>
+      <p>${escapeHtml(e.description || '')}</p>
+      <small>${escapeHtml(e.body_region || '')}</small>
+    </div>
+  `).join('');
+  }
+  async function saveExercise(){
+  const name = document.getElementById('exerciseName').value.trim();
+  const description = document.getElementById('exerciseDescription').value.trim();
+  const body_region = document.getElementById('exerciseRegion').value.trim();
+  const difficulty = document.getElementById('exerciseDifficulty').value;
+
+  if(!name){
+    alert('Egzersiz adını girin.');
+    return;
+  }
+
+  const {error} = await db.from('exercises').insert({
+    name,
+    description,
+    body_region,
+    difficulty
+  });
+
+  if(error){
+    alert('Egzersiz kaydedilemedi: ' + error.message);
+    return;
+  }
+
+  alert('Egzersiz başarıyla kaydedildi!');
+
+  document.getElementById('exerciseName').value = '';
+  document.getElementById('exerciseDescription').value = '';
+  document.getElementById('exerciseRegion').value = '';
+
+  await loadExercises();
+  }
 async function addPatient(){
   let name = document.getElementById('patientName').value.trim();
   let phone = document.getElementById('patientPhone').value.trim();
