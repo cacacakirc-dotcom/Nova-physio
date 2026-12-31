@@ -248,10 +248,10 @@ profile.innerHTML = `
 
 document.body.appendChild(profile);
   }
-  async function editAssessment(patientId){
+async function editAssessment(patientId){
   const {data, error} = await db
     .from('patients')
-    .select('diagnosis, notes')
+    .select('diagnosis, notes, assessment_data')
     .eq('id', patientId)
     .single();
 
@@ -260,15 +260,39 @@ document.body.appendChild(profile);
     return;
   }
 
-  const diagnosis = prompt('Hastanın tanısını girin:', data.diagnosis || '');
+  const old = data.assessment_data || {};
+
+  const diagnosis = prompt('Hastanın tanısı:', data.diagnosis || '');
   if(diagnosis === null) return;
 
-  const notes = prompt('Klinik değerlendirme ve notları girin:', data.notes || '');
+  const notes = prompt('Klinik değerlendirme ve notlar:', data.notes || '');
   if(notes === null) return;
+
+  const vas = prompt('Ağrı şiddeti (VAS 0-10):', old.vas || '');
+  if(vas === null) return;
+
+  const rom = prompt('Eklem hareket açıklığı (ROM):', old.rom || '');
+  if(rom === null) return;
+
+  const strength = prompt('Kas kuvveti (MRC 0-5):', old.strength || '');
+  if(strength === null) return;
+
+  const posture = prompt('Postür değerlendirmesi:', old.posture || '');
+  if(posture === null) return;
+
+  const functionTest = prompt('Fonksiyonel değerlendirme:', old.functionTest || '');
+  if(functionTest === null) return;
+
+  const goals = prompt('Fizyoterapi hedefleri:', old.goals || '');
+  if(goals === null) return;
+
+  const assessment_data = {
+    vas, rom, strength, posture, functionTest, goals
+  };
 
   const {error: updateError} = await db
     .from('patients')
-    .update({diagnosis, notes})
+    .update({diagnosis, notes, assessment_data})
     .eq('id', patientId);
 
   if(updateError){
@@ -278,7 +302,7 @@ document.body.appendChild(profile);
 
   alert('Klinik değerlendirme başarıyla kaydedildi.');
   openPatient(patientId);
-  }
+}
 function escapeHtml(s){
 return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
