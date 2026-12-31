@@ -104,16 +104,59 @@ document.getElementById(id).classList.remove('hidden');
 document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
 btn.classList.add('active');
 }
-function addPatient(){
-let name=document.getElementById('patientName').value.trim();
-let phone=document.getElementById('patientPhone').value.trim();
-if(!name){alert('Hasta adını girin.');return;}
-patients.push({name,phone});
-document.getElementById('patientName').value='';
-document.getElementById('patientPhone').value='';
-document.getElementById('count').textContent=patients.length;
-document.getElementById('patientList').innerHTML=patients.map(p=>'<div class="patient"><b>'+escapeHtml(p.name)+'</b><br><small>'+escapeHtml(p.phone)+'</small></div>').join('');
+async function addPatient(){
+  let name = document.getElementById('patientName').value.trim();
+  let phone = document.getElementById('patientPhone').value.trim();
+
+  if(!name){
+    alert('Hasta adını girin.');
+    return;
+  }
+
+  const {data: {user}, error: userError} = await db.auth.getUser();
+
+  if(userError || !user){
+    alert('Oturum bulunamadı. Tekrar giriş yapın.');
+    return;
+  }
+
+  const {error} = await db.from('patients').insert({
+    clinician_id: user.id,
+    full_name: name,
+    phone: phone
+  });
+
+  if(error){
+    alert('Hasta kaydedilemedi: ' + error.message);
+    return;
+  }
+
+  alert('Hasta başarıyla kaydedildi!');
+  document.getElementById('patientName').value = '';
+  document.getElementById('patientPhone').value = '';
 }
+  async function loadPatients(){
+  const {data, error} = await db
+    .from('patients')
+    .select('*')
+    .order('created_at', {ascending: false});
+
+  if(error){
+    alert('Hasta listesi alınamadı: ' + error.message);
+    return;
+  }
+
+  document.getElementById('count').textContent = data.length;
+
+  document.getElementById('patientList').innerHTML =
+    data.map(p =>
+      '<div class="patient"><b>' +
+      escapeHtml(p.full_name || '') +
+      '</b><br><small>' +
+      escapeHtml(p.phone || '') +
+      '</small></div>'
+    ).join('');
+  }
 function escapeHtml(s){
 return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
@@ -133,6 +176,7 @@ return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',
   }
 
   document.body.classList.add('logged-in');
+    loadPatients();
   document.getElementById('login').classList.add('hidden');
   document.getElementById('home').classList.remove('hidden');
     document.getElementById('patients').classList.add('hidden');
