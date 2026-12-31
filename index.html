@@ -199,6 +199,11 @@ display:none;
       <option>Başlangıç</option>
       <option>Orta</option>
       <option>İleri</option>
+      <label>Egzersiz görseli bağlantısı</label>
+<input id="exerciseImage" type="url" placeholder="https://...">
+
+<label>Egzersiz video bağlantısı</label>
+<input id="exerciseVideo" type="url" placeholder="https://...">
     </select>
 
     <button class="primary" onclick="saveExercise()">Egzersizi Kaydet</button>
@@ -261,10 +266,13 @@ btn.classList.add('active');
   `).join('');
   }
   async function saveExercise(){
+  async function saveExercise(){
   const name = document.getElementById('exerciseName').value.trim();
   const description = document.getElementById('exerciseDescription').value.trim();
   const body_region = document.getElementById('exerciseRegion').value.trim();
   const difficulty = document.getElementById('exerciseDifficulty').value;
+  const image_url = document.getElementById('exerciseImage').value.trim();
+  const video_url = document.getElementById('exerciseVideo').value.trim();
 
   if(!name){
     alert('Egzersiz adını girin.');
@@ -275,7 +283,9 @@ btn.classList.add('active');
     name,
     description,
     body_region,
-    difficulty
+    difficulty,
+    image_url,
+    video_url
   });
 
   if(error){
@@ -288,9 +298,12 @@ btn.classList.add('active');
   document.getElementById('exerciseName').value = '';
   document.getElementById('exerciseDescription').value = '';
   document.getElementById('exerciseRegion').value = '';
+  document.getElementById('exerciseImage').value = '';
+  document.getElementById('exerciseVideo').value = '';
 
   await loadExercises();
   }
+
 async function addPatient(){
   let name = document.getElementById('patientName').value.trim();
   let phone = document.getElementById('patientPhone').value.trim();
