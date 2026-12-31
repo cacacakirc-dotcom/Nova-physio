@@ -65,13 +65,6 @@ small{color:#71838c}
 </main>
 <script>
 let patients=[];
-const SUPABASE_URL = "https://bssfdfnkwtzfxszkbbil.supabase.co";
-const SUPABASE_KEY = "sb_publishable_PBFIOYWnR0nf2kgIyDS83A_GfAPVJAy";
-
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
 function show(id,btn){
 document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
 document.getElementById(id).classList.remove('hidden');
