@@ -130,6 +130,7 @@ async function addPatient(){
     alert('Hasta kaydedilemedi: ' + error.message);
     return;
   }
+  await loadPatients();
 
   alert('Hasta başarıyla kaydedildi!');
   document.getElementById('patientName').value = '';
