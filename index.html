@@ -24,6 +24,11 @@ input{width:100%;padding:13px;border:1px solid #dce5e9;border-radius:10px;margin
 .patient{padding:13px 0;border-bottom:1px solid #edf1f3}
 small{color:#71838c}
 .hidden{display:none}
+body:not(.logged-in) #home,
+body:not(.logged-in) #patients,
+body:not(.logged-in) #programs{
+display:none;
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -33,6 +38,15 @@ small{color:#71838c}
 <p>Move Better. Live Better.</p>
 </header>
 <main>
+  <section id="login" class="panel">
+  <h2>Fizyoterapist Girişi</h2>
+  <label>E-posta</label>
+  <input id="email" type="email" placeholder="E-posta adresin">
+  <label>Şifre</label>
+  <input id="password" type="password" placeholder="Şifren">
+  <button class="primary" onclick="login()">Giriş Yap</button>
+  <p id="loginMessage"></p>
+  </section>
 <h2>Fizyoterapist Paneli</h2>
 <p><small>Hoş geldin. İşte kliniğinin genel görünümü.</small></p>
 <div class="cards">
@@ -90,6 +104,28 @@ document.getElementById('patientList').innerHTML=patients.map(p=>'<div class="pa
 }
 function escapeHtml(s){
 return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  async function login(){
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const message = document.getElementById('loginMessage');
+
+  const {data, error} = await db.auth.signInWithPassword({
+    email: email,
+    password: password
+  });
+
+  if(error){
+    message.textContent = "Giriş başarısız: " + error.message;
+    return;
+  }
+
+  document.body.classList.add('logged-in');
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('home').classList.remove('hidden');
+    document.getElementById('patients').classList.add('hidden');
+document.getElementById('programs').classList.add('hidden');
+  message.textContent = "";
   }
 </script>
 </body>
