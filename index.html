@@ -224,22 +224,8 @@ profile.innerHTML = `
   </button>
 </div>
 
-  <div style="margin-top:16px;">
-    <label style="font-weight:bold;">Tanı</label>
-    <p style="background:#f3f6f8;padding:14px;border-radius:10px;">
-      ${escapeHtml(data.diagnosis || 'Henüz tanı girilmedi.')}
-    </p>
 
-    <label style="font-weight:bold;">Klinik notlar</label>
-    <p style="background:#f3f6f8;padding:14px;border-radius:10px;white-space:pre-wrap;">
-      ${escapeHtml(data.notes || 'Henüz değerlendirme eklenmedi.')}
-    </p>
-  </div>
 
-  <button class="primary" onclick="editAssessment('${data.id}')">
-    ✎ Değerlendirmeyi düzenle
-  </button>
-</div>
 
         <div style="background:white;padding:20px;border-radius:16px;margin-bottom:14px;">
           <div style="color:#159d91;font-weight:bold;">EGZERSİZ PROGRAMI</div>
