@@ -137,9 +137,8 @@ async function addPatient(){
 }
   async function loadPatients(){
   const {data, error} = await db
-    .from('patients')
-    .select('*')
-    .order('created_at', {ascending: false});
+  .from('patients')
+  .select('*');
 
   if(error){
     alert('Hasta listesi alınamadı: ' + error.message);
