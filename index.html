@@ -29,6 +29,106 @@ body:not(.logged-in) #patients,
 body:not(.logged-in) #programs{
 display:none;
 }
+  /* NOVA PHYSIO - PREMIUM EXERCISE LIBRARY */
+
+#programs{
+  background:#f7fafb;
+  border:1px solid #e5eef0;
+  padding:24px;
+}
+
+#programs h2{
+  color:#102c3b;
+  font-size:24px;
+  margin-bottom:8px;
+}
+
+#programs > p{
+  color:#71838c;
+  line-height:1.6;
+}
+
+.exercise-form{
+  background:white;
+  border:1px solid #e4eeee;
+  border-radius:18px;
+  padding:20px;
+  margin:22px 0;
+  box-shadow:0 5px 20px rgba(16,44,59,.05);
+}
+
+.exercise-form h3{
+  color:#102c3b;
+  margin-top:0;
+}
+
+#programs input,
+#programs textarea,
+#programs select{
+  width:100%;
+  padding:14px;
+  border:1px solid #dce7e9;
+  border-radius:11px;
+  margin:9px 0 16px;
+  background:#fbfdfd;
+  font-size:15px;
+}
+
+#programs textarea{
+  min-height:90px;
+  resize:vertical;
+}
+
+#programs .primary{
+  width:100%;
+  padding:15px;
+  background:#159d91;
+  color:white;
+  border-radius:12px;
+}
+
+#exerciseList{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:15px;
+  margin-top:18px;
+}
+
+.exercise-card{
+  background:white;
+  border:1px solid #e5eeee;
+  border-radius:17px;
+  padding:20px;
+  box-shadow:0 5px 18px rgba(16,44,59,.05);
+  transition:transform .2s, box-shadow .2s;
+}
+
+.exercise-card h3{
+  color:#102c3b;
+  margin:0 0 10px;
+  font-size:17px;
+}
+
+.exercise-card p{
+  color:#657982;
+  line-height:1.6;
+  font-size:14px;
+}
+
+.exercise-card small{
+  display:inline-block;
+  background:#e7f7f4;
+  color:#12877d;
+  padding:7px 11px;
+  border-radius:20px;
+  font-weight:bold;
+}
+
+@media(max-width:500px){
+  #programs{padding:16px}
+  .exercise-form{padding:16px}
+  #exerciseList{grid-template-columns:1fr}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
