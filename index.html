@@ -167,7 +167,7 @@ async function addPatient(){
     alert('Hasta bilgileri alınamadı: ' + error.message);
     return;
   }
-
+const assessment = data.assessment_data || {};
   const oldProfile = document.getElementById('patientProfile');
 if(oldProfile) oldProfile.remove();
 
@@ -192,11 +192,11 @@ profile.innerHTML = `
           <p>${escapeHtml(data.phone || 'Belirtilmemiş')}</p>
         </div>
 
-       <div style="background:white;padding:22px;border-radius:18px;margin-bottom:14px;border:1px solid #e8eff2;">
+  <div style="background:white;padding:22px;border-radius:18px;margin-bottom:14px;border:1px solid #e8eff2;">
   <div style="color:#159d91;font-weight:bold;font-size:13px;letter-spacing:1px;">KLİNİK TAKİP</div>
   <h3 style="margin-top:12px;">Tanı ve değerlendirme</h3>
 
-  <div style="margin-top:16px;">
+  <div style="margin-top:15px;">
     <label style="font-weight:bold;">Tanı</label>
     <p style="background:#f3f6f8;padding:14px;border-radius:10px;">
       ${escapeHtml(data.diagnosis || 'Henüz tanı girilmedi.')}
@@ -206,6 +206,17 @@ profile.innerHTML = `
     <p style="background:#f3f6f8;padding:14px;border-radius:10px;white-space:pre-wrap;">
       ${escapeHtml(data.notes || 'Henüz değerlendirme eklenmedi.')}
     </p>
+  </div>
+
+  <div style="background:#f3f6f8;padding:16px;border-radius:14px;margin:15px 0;">
+    <h3 style="color:#159d91;">Fizyoterapi değerlendirmesi</h3>
+
+    <p><b>Ağrı (VAS):</b> ${escapeHtml(assessment.vas || 'Girilm adı')}</p>
+    <p><b>Eklem hareket açıklığı (ROM):</b> ${escapeHtml(assessment.rom || 'Girilm adı')}</p>
+    <p><b>Kas kuvveti:</b> ${escapeHtml(assessment.strength || 'Girilm adı')}</p>
+    <p><b>Postür:</b> ${escapeHtml(assessment.posture || 'Girilm adı')}</p>
+    <p><b>Fonksiyonel değerlendirme:</b> ${escapeHtml(assessment.functionTest || 'Girilm adı')}</p>
+    <p><b>Tedavi hedefleri:</b> ${escapeHtml(assessment.goals || 'Girilm adı')}</p>
   </div>
 
   <button class="primary" onclick="editAssessment('${data.id}')">
