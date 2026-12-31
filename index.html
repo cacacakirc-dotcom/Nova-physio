@@ -149,13 +149,30 @@ async function addPatient(){
   document.getElementById('count').textContent = data.length;
 
   document.getElementById('patientList').innerHTML =
-    data.map(p =>
-      '<div class="patient"><b>' +
-      escapeHtml(p.full_name || '') +
-      '</b><br><small>' +
-      escapeHtml(p.phone || '') +
-      '</small></div>'
-    ).join('');
+  data.map(p =>
+    '<div class="patient" onclick="openPatient(\'' + p.id + '\')">' +
+    '<b>' + escapeHtml(p.full_name || '') + '</b><br><small>' +
+    escapeHtml(p.phone || '') +
+    '</small></div>'
+  ).join('');
+  }
+  async function openPatient(patientId){
+  const {data, error} = await db
+    .from('patients')
+    .select('*')
+    .eq('id', patientId)
+    .single();
+
+  if(error){
+    alert('Hasta bilgileri alınamadı: ' + error.message);
+    return;
+  }
+
+  alert(
+    'Hasta Profili\n\n' +
+    'Ad: ' + data.full_name + '\n' +
+    'Telefon: ' + (data.phone || 'Belirtilmemiş')
+  );
   }
 function escapeHtml(s){
 return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
