@@ -116,7 +116,7 @@ return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',
   });
 
   if(error){
-    message.textContent = "Giriş başarısız: " + error.message;
+  message.textContent = JSON.stringify(error);
     return;
   }
 
