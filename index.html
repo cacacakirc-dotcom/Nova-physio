@@ -196,15 +196,16 @@ display:none;
 
     <label>Zorluk seviyesi</label>
     <select id="exerciseDifficulty">
-      <option>Başlangıç</option>
-      <option>Orta</option>
-      <option>İleri</option>
-      <label>Egzersiz görseli bağlantısı</label>
+  <option>Başlangıç</option>
+  <option>Orta</option>
+  <option>İleri</option>
+</select>
+
+<label>Egzersiz görseli bağlantısı</label>
 <input id="exerciseImage" type="url" placeholder="https://...">
 
 <label>Egzersiz video bağlantısı</label>
 <input id="exerciseVideo" type="url" placeholder="https://...">
-    </select>
 
     <button class="primary" onclick="saveExercise()">Egzersizi Kaydet</button>
   </div>
@@ -265,7 +266,7 @@ btn.classList.add('active');
     </div>
   `).join('');
   }
-  async function saveExercise(){
+  
   async function saveExercise(){
   const name = document.getElementById('exerciseName').value.trim();
   const description = document.getElementById('exerciseDescription').value.trim();
