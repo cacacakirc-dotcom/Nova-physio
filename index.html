@@ -168,11 +168,53 @@ async function addPatient(){
     return;
   }
 
-  alert(
-    'Hasta Profili\n\n' +
-    'Ad: ' + data.full_name + '\n' +
-    'Telefon: ' + (data.phone || 'Belirtilmemiş')
-  );
+  const oldProfile = document.getElementById('patientProfile');
+if(oldProfile) oldProfile.remove();
+
+const profile = document.createElement('div');
+profile.id = 'patientProfile';
+
+profile.innerHTML = `
+  <div style="position:fixed;inset:0;background:#102c3bcc;z-index:9999;overflow:auto;padding:20px;">
+    <div style="max-width:650px;margin:30px auto;background:#f3f6f8;border-radius:22px;overflow:hidden;">
+
+      <div style="background:#102c3b;color:white;padding:28px;">
+        <button onclick="document.getElementById('patientProfile').remove()" style="float:right;background:#ffffff22;color:white;">✕ Kapat</button>
+        <div style="color:#55d6c2;font-size:13px;">NOVA PHYSIO · HASTA PROFİLİ</div>
+        <h2 style="font-size:26px;margin:18px 0 5px;">${escapeHtml(data.full_name || '')}</h2>
+        <div style="color:#b9cbd1;">Hasta bilgileri ve gelişim takibi</div>
+      </div>
+
+      <div style="padding:20px;">
+        <div style="background:white;padding:20px;border-radius:16px;margin-bottom:14px;">
+          <div style="color:#159d91;font-weight:bold;">İLETİŞİM BİLGİLERİ</div>
+          <h3>Telefon</h3>
+          <p>${escapeHtml(data.phone || 'Belirtilmemiş')}</p>
+        </div>
+
+        <div style="background:white;padding:20px;border-radius:16px;margin-bottom:14px;">
+          <div style="color:#159d91;font-weight:bold;">KLİNİK TAKİP</div>
+          <h3>Tanı ve değerlendirme</h3>
+          <p style="color:#71838c;">Henüz değerlendirme eklenmedi.</p>
+        </div>
+
+        <div style="background:white;padding:20px;border-radius:16px;margin-bottom:14px;">
+          <div style="color:#159d91;font-weight:bold;">EGZERSİZ PROGRAMI</div>
+          <h3>Egzersizler</h3>
+          <p style="color:#71838c;">Henüz egzersiz programı oluşturulmadı.</p>
+        </div>
+
+        <div style="background:white;padding:20px;border-radius:16px;">
+          <div style="color:#159d91;font-weight:bold;">GELİŞİM TAKİBİ</div>
+          <h3>Haftalık ilerleme</h3>
+          <p style="color:#71838c;">Takip verileri burada görüntülenecek.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+`;
+
+document.body.appendChild(profile);
   }
 function escapeHtml(s){
 return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
