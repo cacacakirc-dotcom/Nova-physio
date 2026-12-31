@@ -250,12 +250,33 @@ btn.classList.add('active');
   }
 
   const list = document.getElementById('exerciseList');
-
   if(!list) return;
 
-  if(!data.length){
+  if(!data || !data.length){
     list.innerHTML = '<p>Henüz egzersiz eklenmedi.</p>';
     return;
+  }
+
+  list.innerHTML = data.map(e => {
+    const image = e.image_url && /^https?:\/\//i.test(e.image_url)
+      ? `<img src="${escapeHtml(e.image_url)}" alt="${escapeHtml(e.name || 'Egzersiz')}" style="width:100%;height:180px;object-fit:cover;border-radius:12px;margin-bottom:14px;">`
+      : '';
+
+    const video = e.video_url && /^https?:\/\//i.test(e.video_url)
+      ? `<a href="${escapeHtml(e.video_url)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:12px;color:#159d91;font-weight:bold;text-decoration:none;">▶ Egzersiz videosunu izle</a>`
+      : '';
+
+    return `
+      <div class="exercise-card">
+        ${image}
+        <h3>${escapeHtml(e.name || '')}</h3>
+        <p>${escapeHtml(e.description || '')}</p>
+        <small>${escapeHtml(e.body_region || '')}</small>
+        <small>${escapeHtml(e.difficulty || 'Başlangıç')}</small>
+        ${video}
+      </div>
+    `;
+  }).join('');
   }
 
   list.innerHTML = data.map(e => `
