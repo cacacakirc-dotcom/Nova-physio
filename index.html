@@ -230,21 +230,35 @@ display:none;
     </div>
   </div>
 
-  <label style="font-weight:600;color:#294653;">Hasta seçimi</label>
+  <label style="font-weight:600;color:#294653;display:block;margin-bottom:10px;">
+  Hasta seçimi
+</label>
+
+<div style="position:relative;margin-bottom:20px;">
+
+  <div style="display:flex;align-items:center;background:#f8fbfc;border:1px solid #dce8eb;border-radius:14px;padding:0 15px;">
+    <span style="font-size:20px;color:#159d91;">⌕</span>
+
     <input
-  id="programPatientSearch"
-      <div id="patientSearchResults"
-     style="display:none;margin-top:8px;background:white;border:1px solid #dce8eb;border-radius:12px;overflow:hidden;">
+      id="programPatientSearch"
+      type="text"
+      placeholder="Hasta adıyla ara..."
+      oninput="filterPatientOptions()"
+      autocomplete="off"
+      style="width:100%;padding:16px 12px;border:none;outline:none;background:transparent;box-sizing:border-box;"
+    >
   </div>
-    <input
-  type="text"
-  placeholder="🔍 Hasta ismi yazarak ara..."
-  oninput="filterPatientOptions()"
-  style="width:100%;padding:14px;margin:8px 0;border:1px solid #dce8eb;border-radius:12px;background:#f8fbfc;box-sizing:border-box;"
->
-  <select id="programPatient" style="width:100%;padding:14px;margin:8px 0 20px;border:1px solid #dce8eb;border-radius:12px;background:white;">
-    <option value="">Hasta seçiniz</option>
-  </select>
+
+  <div
+    id="patientSearchResults"
+    style="display:none;margin-top:8px;background:white;border:1px solid #dce8eb;border-radius:14px;overflow:hidden;box-shadow:0 8px 20px rgba(16,44,59,.08);">
+  </div>
+
+</div>
+
+<select id="programPatient" style="display:none;">
+  <option value="">Hasta seçiniz</option>
+</select>
 
   <label style="font-weight:600;color:#294653;">Program adı</label>
   <input id="programTitle" placeholder="Örn. Diz Rehabilitasyon Programı" style="width:100%;padding:14px;margin:8px 0 20px;border:1px solid #dce8eb;border-radius:12px;">
