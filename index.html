@@ -242,37 +242,55 @@ display:none;
     </button>
 
   </div>
-<div class="exercise-form">
-  <h3>Programa Egzersiz Ekle</h3>
+<div class="exercise-form" style="background:linear-gradient(145deg,#ffffff,#f3f9fa);padding:24px;border-radius:22px;border:1px solid #e1eeee;box-shadow:0 8px 25px rgba(16,44,59,.07);margin:22px 0;">
 
-  <label>Program seç</label>
-  <select id="exerciseProgram">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:22px;">
+    <div style="background:#dff7f3;padding:13px;border-radius:14px;font-size:24px;">✚</div>
+    <div>
+      <div style="font-size:12px;color:#159d91;font-weight:bold;letter-spacing:1.5px;">NOVA PHYSIO</div>
+      <h3 style="margin:5px 0;color:#102c3b;">Egzersiz Programına Ekle</h3>
+      <p style="margin:0;color:#71838c;font-size:13px;">Hastanın tedavi planını kişiselleştir.</p>
+    </div>
+  </div>
+
+  <label style="font-weight:600;color:#294653;">Program seçimi</label>
+  <select id="exerciseProgram" style="width:100%;padding:14px;margin:8px 0 18px;border:1px solid #dce8eb;border-radius:12px;background:white;">
     <option value="">Program seçiniz</option>
   </select>
 
-  <label>Egzersiz seç</label>
-  <select id="programExercise">
+  <label style="font-weight:600;color:#294653;">Egzersiz seçimi</label>
+  <select id="programExercise" style="width:100%;padding:14px;margin:8px 0 22px;border:1px solid #dce8eb;border-radius:12px;background:white;">
     <option value="">Egzersiz seçiniz</option>
   </select>
 
-  <label>Set sayısı</label>
-  <input id="exerciseSets" type="number" value="3" min="1">
+  <div style="font-weight:bold;color:#159d91;margin-bottom:12px;">UYGULAMA DOZUNU BELİRLE</div>
 
-  <label>Tekrar sayısı</label>
-  <input id="exerciseReps" type="number" value="10" min="1">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+    <div>
+      <label>Set sayısı</label>
+      <input id="exerciseSets" type="number" value="3" min="1" style="width:100%;padding:13px;border:1px solid #dce8eb;border-radius:12px;margin-top:7px;">
+    </div>
+    <div>
+      <label>Tekrar sayısı</label>
+      <input id="exerciseReps" type="number" value="10" min="1" style="width:100%;padding:13px;border:1px solid #dce8eb;border-radius:12px;margin-top:7px;">
+    </div>
+    <div>
+      <label>Bekleme (saniye)</label>
+      <input id="exerciseHold" type="number" value="5" min="0" style="width:100%;padding:13px;border:1px solid #dce8eb;border-radius:12px;margin-top:7px;">
+    </div>
+    <div>
+      <label>Uygulama sıklığı</label>
+      <input id="exerciseFrequency" placeholder="Haftada 3 gün" style="width:100%;padding:13px;border:1px solid #dce8eb;border-radius:12px;margin-top:7px;">
+    </div>
+  </div>
 
-  <label>Bekleme süresi (saniye)</label>
-  <input id="exerciseHold" type="number" value="5" min="0">
+  <label style="display:block;font-weight:600;margin-top:20px;color:#294653;">Hastaya özel talimat</label>
+  <textarea id="exerciseInstructions" placeholder="Egzersizin uygulanışına ilişkin özel notlar..." style="width:100%;min-height:100px;padding:14px;border:1px solid #dce8eb;border-radius:12px;margin-top:8px;resize:vertical;"></textarea>
 
-  <label>Uygulama sıklığı</label>
-  <input id="exerciseFrequency" placeholder="Örn. Haftada 3 gün">
-
-  <label>Özel talimat</label>
-  <textarea id="exerciseInstructions" placeholder="Hastaya özel açıklama"></textarea>
-
-  <button class="primary" onclick="addExerciseToProgram()">
-    Egzersizi Programa Ekle
+  <button class="primary" onclick="addExerciseToProgram()" style="width:100%;margin-top:20px;padding:16px;border-radius:14px;background:#159d91;color:white;font-weight:bold;border:none;">
+    ＋ Egzersizi Programa Ekle
   </button>
+
 </div>
   <h3>Oluşturulan Programlar</h3>
   <div id="programList"></div>
