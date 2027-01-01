@@ -219,29 +219,41 @@ display:none;
   <h2>Hasta Programları</h2>
   <p>Her hastaya özel egzersiz programı oluştur ve takip et.</p>
 
-  <div class="exercise-form">
+  <div class="exercise-form" style="background:linear-gradient(145deg,#ffffff,#f3f9fa);padding:24px;border-radius:22px;border:1px solid #e1eeee;box-shadow:0 8px 25px rgba(16,44,59,.07);margin:22px 0;">
 
-    <h3>Yeni Program Oluştur</h3>
-
-    <label>Hasta seç</label>
-    <select id="programPatient">
-      <option value="">Hasta seçiniz</option>
-    </select>
-
-    <label>Program adı</label>
-    <input id="programTitle" placeholder="Örn. Diz Rehabilitasyon Programı">
-
-    <label>Başlangıç tarihi</label>
-    <input id="programStart" type="date">
-
-    <label>Bitiş tarihi</label>
-    <input id="programEnd" type="date">
-
-    <button class="primary" onclick="createProgram()">
-      Programı Oluştur
-    </button>
-
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:22px;">
+    <div style="background:#dff7f3;padding:13px;border-radius:14px;font-size:24px;">📋</div>
+    <div>
+      <div style="font-size:12px;color:#159d91;font-weight:bold;letter-spacing:1.5px;">NOVA PHYSIO</div>
+      <h3 style="margin:5px 0;color:#102c3b;">Yeni Program Oluştur</h3>
+      <p style="margin:0;color:#71838c;font-size:13px;">Hastana özel rehabilitasyon planı hazırla.</p>
+    </div>
   </div>
+
+  <label style="font-weight:600;color:#294653;">Hasta seçimi</label>
+  <select id="programPatient" style="width:100%;padding:14px;margin:8px 0 20px;border:1px solid #dce8eb;border-radius:12px;background:white;">
+    <option value="">Hasta seçiniz</option>
+  </select>
+
+  <label style="font-weight:600;color:#294653;">Program adı</label>
+  <input id="programTitle" placeholder="Örn. Diz Rehabilitasyon Programı" style="width:100%;padding:14px;margin:8px 0 20px;border:1px solid #dce8eb;border-radius:12px;">
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+    <div>
+      <label style="font-weight:600;color:#294653;">Başlangıç tarihi</label>
+      <input id="programStart" type="date" style="width:100%;padding:13px;margin-top:8px;border:1px solid #dce8eb;border-radius:12px;">
+    </div>
+    <div>
+      <label style="font-weight:600;color:#294653;">Bitiş tarihi</label>
+      <input id="programEnd" type="date" style="width:100%;padding:13px;margin-top:8px;border:1px solid #dce8eb;border-radius:12px;">
+    </div>
+  </div>
+
+  <button class="primary" onclick="createProgram()" style="width:100%;margin-top:22px;padding:16px;border-radius:14px;background:#159d91;color:white;font-weight:bold;border:none;">
+    ＋ Programı Oluştur
+  </button>
+
+</div>
 <div class="exercise-form" style="background:linear-gradient(145deg,#ffffff,#f3f9fa);padding:24px;border-radius:22px;border:1px solid #e1eeee;box-shadow:0 8px 25px rgba(16,44,59,.07);margin:22px 0;">
 
   <div style="display:flex;align-items:center;gap:12px;margin-bottom:22px;">
