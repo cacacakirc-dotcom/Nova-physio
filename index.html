@@ -908,83 +908,162 @@ if(p.date_of_birth){
       .join('');
 
     return `
-      <div onclick="openPatient('${p.id}')"
-        style="
-          display:flex;
-          align-items:center;
-          gap:15px;
-          background:linear-gradient(145deg,#ffffff,#f7fbfc);
-          border:1px solid #e5eef1;
-          border-radius:18px;
-          padding:17px;
-          margin-bottom:13px;
-          cursor:pointer;
-          box-shadow:0 5px 18px rgba(20,55,70,.045);
-        ">
+  <div onclick="openPatient('${p.id}')"
+    style="
+      position:relative;
+      display:flex;
+      align-items:center;
+      gap:14px;
+      background:#ffffff;
+      border:1px solid #e8eff2;
+      border-radius:20px;
+      padding:18px;
+      margin-bottom:14px;
+      cursor:pointer;
+      box-shadow:0 7px 24px rgba(22,55,70,.055);
+    ">
 
-        <div style="
-          width:54px;
-          height:54px;
-          min-width:54px;
-          border-radius:17px;
-          background:linear-gradient(145deg,#123b50,#159d91);
-          display:flex;
-          align-items:center;
-          justify-content:center;
-          color:white;
-          font-size:18px;
-          font-weight:700;
-        ">
-          ${escapeHtml(initials)}
-        </div>
+    <div style="
+      width:56px;
+      height:56px;
+      min-width:56px;
+      border-radius:18px;
+      background:linear-gradient(145deg,#123b50,#159d91);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:white;
+      font-size:19px;
+      font-weight:700;
+    ">
+      ${escapeHtml(initials)}
+    </div>
 
-        <div style="flex:1;min-width:0;">
-          <div style="
-            color:#183b4b;
-            font-size:16px;
-            font-weight:700;
-            margin-bottom:6px;
-          ">
-            ${escapeHtml(name)}
-          </div>
-
-          <div style="color:#71838c;font-size:13px;margin-bottom:5px;">
-            ${escapeHtml(p.phone || 'Telefon bilgisi eklenmemiş')}
-          </div>
-<div style="font-size:12px;color:#718795;margin-top:4px;">
-  ${escapeHtml(ageText)} · ${escapeHtml(p.gender || 'Cinsiyet belirtilmemiş')}
-</div>
-          <div style="
-            color:#159d91;
-            font-size:12px;
-            font-weight:600;
-          ">
-            ${escapeHtml(p.diagnosis || 'Henüz tanı eklenmedi')}
-          </div>
-        </div>
-
-        <div style="
-          color:#159d91;
-          font-size:23px;
-          font-weight:500;
-          padding-left:4px;
-        ">›</div>
-
+    <div style="flex:1;min-width:0;">
+      <div style="
+        color:#183b4b;
+        font-size:16px;
+        font-weight:750;
+        margin-bottom:8px;
+      ">
+        ${escapeHtml(name)}
       </div>
-    `;
-  }).join('');
 
-  const patientSelect = document.getElementById('programPatient');
+      <div style="
+        display:flex;
+        flex-wrap:wrap;
+        gap:6px;
+        margin-bottom:8px;
+      ">
+        <span style="background:#eef7f7;color:#168c83;padding:5px 9px;border-radius:8px;font-size:11px;font-weight:600;">
+          ${escapeHtml(ageText)}
+        </span>
 
-if(patientSelect){
-  patientSelect.innerHTML =
-    '<option value="">Hasta seçiniz</option>' +
-    data.map(p =>
-      `<option value="${escapeHtml(p.id)}">${escapeHtml(p.full_name || '')}</option>`
+        <span style="background:#f1f4f7;color:#617583;padding:5px 9px;border-radius:8px;font-size:11px;">
+          ${escapeHtml(p.gender || 'Belirtilmedi')}
+        </span>
+      </div>
+
+      <div style="font-size:12px;color:#71838c;margin-bottom:6px;">
+        ${escapeHtml(p.phone || 'Telefon bilgisi eklenmemiş')}
+      </div>
+
+      <div style="font-size:12px;color:#159d91;font-weight:600;">
+        ${escapeHtml(p.diagnosis || 'Henüz tanı eklenmedi')}
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:7px;">
+      <button onclick="event.stopPropagation();editPatient('${p.id}')"
+        style="border:0;background:#edf6f6;color:#168c83;border-radius:9px;padding:8px 10px;font-size:11px;font-weight:700;">
+        Düzenle
+      </button>
+
+      <button onclick="event.stopPropagation();deletePatient('${p.id}')"
+        style="border:0;background:#fff0ef;color:#d45d56;border-radius:9px;padding:8px 10px;font-size:11px;font-weight:700;">
+        Sil
+      </button>
+    </div>
+
+  </div>
+`;
     ).join('');
 }
 
 window.novaPatients = data;
+  }
+  async function editPatient(patientId){
+
+  const {data, error} = await db
+    .from('patients')
+    .select('*')
+    .eq('id', patientId)
+    .single();
+
+  if(error){
+    alert('Hasta bilgileri alınamadı: ' + error.message);
+    return;
+  }
+
+  const name = prompt('Ad Soyad:', data.full_name || '');
+  if(name === null) return;
+
+  const phone = prompt('Telefon:', data.phone || '');
+  if(phone === null) return;
+
+  const birth = prompt('Doğum tarihi (YYYY-AA-GG):', data.date_of_birth || '');
+  if(birth === null) return;
+
+  const gender = prompt('Cinsiyet (Kadın / Erkek / Belirtmek istemiyor):', data.gender || '');
+  if(gender === null) return;
+
+  const email = prompt('E-posta:', data.email || '');
+  if(email === null) return;
+
+  const occupation = prompt('Meslek:', data.occupation || '');
+  if(occupation === null) return;
+
+  const {error: updateError} = await db
+    .from('patients')
+    .update({
+      full_name: name.trim(),
+      phone: phone.trim(),
+      date_of_birth: birth.trim() || null,
+      gender: gender.trim(),
+      email: email.trim(),
+      occupation: occupation.trim()
+    })
+    .eq('id', patientId);
+
+  if(updateError){
+    alert('Güncelleme başarısız: ' + updateError.message);
+    return;
+  }
+
+  await loadPatients();
+  alert('Hasta bilgileri güncellendi.');
+  }
+  async function deletePatient(patientId){
+
+  const confirmed = confirm(
+    'Bu hastayı silmek istediğinize emin misiniz? Bu işlem geri alınamaz.'
+  );
+
+  if(!confirmed) return;
+
+  const {error} = await db
+    .from('patients')
+    .delete()
+    .eq('id', patientId);
+
+  if(error){
+    alert('Hasta silinemedi: ' + error.message);
+    return;
+  }
+
+  await loadPatients();
+
+  alert('Hasta kaydı silindi.');
   }
   function filterPatientOptions(){
   const search = document.getElementById('programPatientSearch').value
