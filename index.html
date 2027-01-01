@@ -1343,6 +1343,28 @@ return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',
 document.getElementById('programs').classList.add('hidden');
   message.textContent = "";
   }
+  async function checkSession(){
+
+  const {data, error} = await db.auth.getSession();
+
+  if(error){
+    console.error('Oturum kontrolü:', error.message);
+    return;
+  }
+
+  if(data.session){
+    document.body.classList.add('logged-in');
+
+    document.getElementById('login').classList.add('hidden');
+    document.getElementById('home').classList.remove('hidden');
+
+    await loadPatients();
+    await loadExercises();
+    await loadPrograms();
+  }
+}
+
+checkSession();
   async function updatePassword(){
   const password = document.getElementById('newPassword').value;
   const message = document.getElementById('resetMessage');
