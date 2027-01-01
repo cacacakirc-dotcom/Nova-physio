@@ -163,6 +163,7 @@ display:none;
 <button class="active" onclick="show('home',this)">Ana Sayfa</button>
 <button onclick="show('patients',this)">Hastalar</button>
 <button onclick="show('programs',this)">Egzersizler</button>
+<button onclick="show('patientPrograms',this)">Hasta Programları</button>
 </nav>
 <section id="home" class="panel">
 <h2>Nova Physio'ya Hoş Geldin</h2>
@@ -212,6 +213,70 @@ display:none;
 
   <h3>Egzersizlerim</h3>
   <div id="exerciseList"></div>
+  <section id="patientPrograms" class="panel hidden">
+
+  <h2>Hasta Programları</h2>
+  <p>Her hastaya özel egzersiz programı oluştur ve takip et.</p>
+
+  <div class="exercise-form">
+
+    <h3>Yeni Program Oluştur</h3>
+
+    <label>Hasta seç</label>
+    <select id="programPatient">
+      <option value="">Hasta seçiniz</option>
+    </select>
+
+    <label>Program adı</label>
+    <input id="programTitle" placeholder="Örn. Diz Rehabilitasyon Programı">
+
+    <label>Başlangıç tarihi</label>
+    <input id="programStart" type="date">
+
+    <label>Bitiş tarihi</label>
+    <input id="programEnd" type="date">
+
+    <button class="primary" onclick="createProgram()">
+      Programı Oluştur
+    </button>
+
+  </div>
+<div class="exercise-form">
+  <h3>Programa Egzersiz Ekle</h3>
+
+  <label>Program seç</label>
+  <select id="exerciseProgram">
+    <option value="">Program seçiniz</option>
+  </select>
+
+  <label>Egzersiz seç</label>
+  <select id="programExercise">
+    <option value="">Egzersiz seçiniz</option>
+  </select>
+
+  <label>Set sayısı</label>
+  <input id="exerciseSets" type="number" value="3" min="1">
+
+  <label>Tekrar sayısı</label>
+  <input id="exerciseReps" type="number" value="10" min="1">
+
+  <label>Bekleme süresi (saniye)</label>
+  <input id="exerciseHold" type="number" value="5" min="0">
+
+  <label>Uygulama sıklığı</label>
+  <input id="exerciseFrequency" placeholder="Örn. Haftada 3 gün">
+
+  <label>Özel talimat</label>
+  <textarea id="exerciseInstructions" placeholder="Hastaya özel açıklama"></textarea>
+
+  <button class="primary" onclick="addExerciseToProgram()">
+    Egzersizi Programa Ekle
+  </button>
+</div>
+  <h3>Oluşturulan Programlar</h3>
+  <div id="programList"></div>
+
+  </section>
 </section>
 </main>
 <script>
@@ -230,15 +295,22 @@ const db = window.supabase.createClient(
   }
 });
 function show(id,btn){
-document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
-document.getElementById(id).classList.remove('hidden');
-document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-btn.classList.add('active');
+  document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+
   if(id === 'programs'){
+    loadExercises();
+  }
+
+  if(id === 'patientPrograms'){
+  loadPatients();
+  loadPrograms();
   loadExercises();
   }
-}
 async function loadExercises(){
+
   const {data, error} = await db
     .from('exercises')
     .select('*')
@@ -250,6 +322,16 @@ async function loadExercises(){
   }
 
   const list = document.getElementById('exerciseList');
+  const exerciseSelect = document.getElementById('programExercise');
+
+  if(exerciseSelect){
+    exerciseSelect.innerHTML =
+      '<option value="">Egzersiz seçiniz</option>' +
+      (data || []).map(e =>
+        `<option value="${escapeHtml(e.id)}">${escapeHtml(e.name || '')}</option>`
+      ).join('');
+  }
+
   if(!list) return;
 
   if(!data || !data.length){
@@ -258,6 +340,7 @@ async function loadExercises(){
   }
 
   list.innerHTML = data.map(e => {
+
     const image = e.image_url && /^https?:\/\//i.test(e.image_url)
       ? `<img src="${escapeHtml(e.image_url)}" alt="${escapeHtml(e.name || 'Egzersiz')}" style="width:100%;height:180px;object-fit:cover;border-radius:12px;margin-bottom:14px;">`
       : '';
@@ -278,7 +361,128 @@ async function loadExercises(){
     `;
   }).join('');
 }
-  
+  async function loadPrograms(){
+
+  const list = document.getElementById('programList');
+  const programSelect = document.getElementById('exerciseProgram');
+
+  const {data, error} = await db
+    .from('programs')
+    .select('*')
+    .order('start_date', {ascending:false});
+
+  if(error){
+    alert('Programlar yüklenemedi: ' + error.message);
+    return;
+  }
+
+  if(programSelect){
+    programSelect.innerHTML =
+      '<option value="">Program seçiniz</option>' +
+      (data || []).map(p =>
+        `<option value="${escapeHtml(p.id)}">${escapeHtml(p.title || '')}</option>`
+      ).join('');
+  }
+
+  if(!list) return;
+
+  if(!data || data.length === 0){
+    list.innerHTML = '<p>Henüz oluşturulmuş program yok.</p>';
+    return;
+  }
+
+  list.innerHTML = data.map(p => `
+    <div class="exercise-card">
+      <h3>${escapeHtml(p.title || '')}</h3>
+      <p>Başlangıç: ${escapeHtml(p.start_date || 'Belirtilmedi')}</p>
+      <p>Bitiş: ${escapeHtml(p.end_date || 'Belirtilmedi')}</p>
+    </div>
+  `).join('');
+  }
+  async function createProgram(){
+
+  const patient_id = document.getElementById('programPatient').value;
+  const title = document.getElementById('programTitle').value.trim();
+  const start_date = document.getElementById('programStart').value;
+  const end_date = document.getElementById('programEnd').value;
+
+  if(!patient_id){
+    alert('Lütfen bir hasta seçin.');
+    return;
+  }
+
+  if(!title){
+    alert('Lütfen program adını girin.');
+    return;
+  }
+
+  const {data: {user}, error: userError} = await db.auth.getUser();
+
+  if(userError || !user){
+    alert('Oturum bilgisi alınamadı. Tekrar giriş yapın.');
+    return;
+  }
+
+  const {error} = await db.from('programs').insert({
+    patient_id,
+    clinician_id: user.id,
+    title,
+    start_date: start_date || null,
+    end_date: end_date || null
+  });
+
+  if(error){
+    alert('Program kaydedilemedi: ' + error.message);
+    return;
+  }
+
+  alert('Hasta programı başarıyla oluşturuldu!');
+    await loadPrograms();
+
+  document.getElementById('programTitle').value = '';
+  document.getElementById('programStart').value = '';
+  document.getElementById('programEnd').value = '';
+  }
+  async function addExerciseToProgram(){
+
+  const program_id = document.getElementById('exerciseProgram').value;
+  const exercise_id = document.getElementById('programExercise').value;
+  const sets = Number(document.getElementById('exerciseSets').value);
+  const repetitions = Number(document.getElementById('exerciseReps').value);
+  const hold_seconds = Number(document.getElementById('exerciseHold').value);
+  const frequency = document.getElementById('exerciseFrequency').value.trim();
+  const instructions = document.getElementById('exerciseInstructions').value.trim();
+
+  if(!program_id || !exercise_id){
+    alert('Lütfen program ve egzersiz seçin.');
+    return;
+  }
+
+  if(sets < 1 || repetitions < 1 || hold_seconds < 0){
+    alert('Set, tekrar ve bekleme değerlerini kontrol edin.');
+    return;
+  }
+
+  const {error} = await db.from('program_exercises').insert({
+    program_id,
+    exercise_id,
+    sets,
+    repetitions,
+    hold_seconds,
+    frequency,
+    instructions
+  });
+
+  if(error){
+    alert('Egzersiz programa eklenemedi: ' + error.message);
+    return;
+  }
+
+  alert('Egzersiz programa başarıyla eklendi!');
+
+  document.getElementById('exerciseFrequency').value = '';
+  document.getElementById('exerciseInstructions').value = '';
+  }
   async function saveExercise(){
   const name = document.getElementById('exerciseName').value.trim();
   const description = document.getElementById('exerciseDescription').value.trim();
@@ -351,8 +555,8 @@ async function addPatient(){
 }
   async function loadPatients(){
   const {data, error} = await db
-  .from('patients')
-  .select('*');
+    .from('patients')
+    .select('*');
 
   if(error){
     alert('Hasta listesi alınamadı: ' + error.message);
@@ -368,7 +572,17 @@ async function addPatient(){
     escapeHtml(p.phone || '') +
     '</small></div>'
   ).join('');
+
+  const patientSelect = document.getElementById('programPatient');
+
+  if(patientSelect){
+    patientSelect.innerHTML =
+      '<option value="">Hasta seçiniz</option>' +
+      data.map(p =>
+        `<option value="${escapeHtml(p.id)}">${escapeHtml(p.full_name || '')}</option>`
+      ).join('');
   }
+}
   async function openPatient(patientId){
   const {data, error} = await db
     .from('patients')
