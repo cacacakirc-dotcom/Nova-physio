@@ -502,7 +502,7 @@ list.innerHTML = data.map(e => {
   `;
 }).join('');
 }
-  async function loadPrograms(){
+async function loadPrograms(){
 
   const list = document.getElementById('programList');
   const programSelect = document.getElementById('exerciseProgram');
@@ -532,92 +532,116 @@ list.innerHTML = data.map(e => {
     return;
   }
 
-  list.innerHTML = data.map(p => `
-  <div style="
-    background:linear-gradient(145deg,#ffffff,#f7fbfc);
-    border:1px solid #e3edf0;
-    border-radius:20px;
-    padding:20px;
-    margin-bottom:16px;
-    box-shadow:0 7px 22px rgba(20,55,70,.055);
-  ">
+  const patientIds = [...new Set(data.map(p => p.patient_id).filter(Boolean))];
+  const programIds = data.map(p => p.id);
 
-    <div style="
-      display:flex;
-      align-items:center;
-      gap:13px;
-      margin-bottom:18px;
-    ">
+  const {data: patients} = await db
+    .from('patients')
+    .select('id, full_name')
+    .in('id', patientIds);
 
+  const {data: programExercises} = await db
+    .from('program_exercises')
+    .select('program_id')
+    .in('program_id', programIds);
+
+  const patientMap = {};
+  (patients || []).forEach(patient => {
+    patientMap[patient.id] = patient.full_name;
+  });
+
+  list.innerHTML = data.map(p => {
+
+    const patientName = patientMap[p.patient_id] || 'Hasta bilgisi bulunamadı';
+
+    const exerciseCount = (programExercises || [])
+      .filter(item => item.program_id === p.id).length;
+
+    return `
       <div style="
-        width:48px;
-        height:48px;
-        min-width:48px;
-        border-radius:15px;
-        background:linear-gradient(145deg,#123b50,#159d91);
-        display:flex;
-        align-items:center;
-        justify-content:center;
-        color:white;
-        font-size:23px;
-      ">▤</div>
+        background:linear-gradient(145deg,#ffffff,#f7fbfc);
+        border:1px solid #e3edf0;
+        border-radius:20px;
+        padding:20px;
+        margin-bottom:16px;
+        box-shadow:0 7px 22px rgba(20,55,70,.055);
+      ">
 
-      <div style="flex:1;min-width:0;">
+        <div style="display:flex;align-items:center;gap:13px;margin-bottom:18px;">
+
+          <div style="
+            width:48px;height:48px;min-width:48px;
+            border-radius:15px;
+            background:linear-gradient(145deg,#123b50,#159d91);
+            display:flex;align-items:center;justify-content:center;
+            color:white;font-size:23px;
+          ">▤</div>
+
+          <div style="flex:1;min-width:0;">
+            <div style="color:#183b4b;font-size:17px;font-weight:750;">
+              ${escapeHtml(p.title || 'İsimsiz Program')}
+            </div>
+            <div style="color:#159d91;font-size:12px;font-weight:650;margin-top:5px;">
+              NOVA PHYSIO · EGZERSİZ PROGRAMI
+            </div>
+          </div>
+
+        </div>
+
         <div style="
-          color:#183b4b;
-          font-size:17px;
-          font-weight:750;
-          overflow-wrap:anywhere;
+          background:#f0f6f8;
+          padding:13px;
+          border-radius:13px;
+          margin-bottom:12px;
         ">
-          ${escapeHtml(p.title || 'İsimsiz Program')}
+          <div style="color:#71838c;font-size:11px;margin-bottom:6px;">
+            HASTA
+          </div>
+          <div style="color:#21495a;font-size:14px;font-weight:700;">
+            👤 ${escapeHtml(patientName)}
+          </div>
         </div>
+
         <div style="
-          color:#159d91;
-          font-size:12px;
-          font-weight:650;
-          margin-top:5px;
-        ">NOVA PHYSIO · EGZERSİZ PROGRAMI</div>
+          background:#eaf7f3;
+          padding:13px;
+          border-radius:13px;
+          margin-bottom:12px;
+        ">
+          <div style="color:#71838c;font-size:11px;margin-bottom:6px;">
+            PROGRAM İÇERİĞİ
+          </div>
+          <div style="color:#16866e;font-size:14px;font-weight:700;">
+            ${exerciseCount} egzersiz
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+
+          <div style="background:#edf6f8;border-radius:13px;padding:13px;">
+            <div style="color:#71838c;font-size:11px;margin-bottom:6px;">
+              BAŞLANGIÇ TARİHİ
+            </div>
+            <div style="color:#21495a;font-size:13px;font-weight:700;">
+              ${escapeHtml(p.start_date || 'Belirtilmedi')}
+            </div>
+          </div>
+
+          <div style="background:#eaf7f3;border-radius:13px;padding:13px;">
+            <div style="color:#71838c;font-size:11px;margin-bottom:6px;">
+              BİTİŞ TARİHİ
+            </div>
+            <div style="color:#16866e;font-size:13px;font-weight:700;">
+              ${escapeHtml(p.end_date || 'Belirtilmedi')}
+            </div>
+          </div>
+
+        </div>
+
       </div>
-
-    </div>
-
-    <div style="
-      display:grid;
-      grid-template-columns:1fr 1fr;
-      gap:10px;
-    ">
-
-      <div style="
-        background:#edf6f8;
-        border-radius:13px;
-        padding:13px;
-      ">
-        <div style="color:#71838c;font-size:11px;margin-bottom:6px;">
-          BAŞLANGIÇ TARİHİ
-        </div>
-        <div style="color:#21495a;font-size:13px;font-weight:700;">
-          ${escapeHtml(p.start_date || 'Belirtilmedi')}
-        </div>
-      </div>
-
-      <div style="
-        background:#eaf7f3;
-        border-radius:13px;
-        padding:13px;
-      ">
-        <div style="color:#71838c;font-size:11px;margin-bottom:6px;">
-          BİTİŞ TARİHİ
-        </div>
-        <div style="color:#16866e;font-size:13px;font-weight:700;">
-          ${escapeHtml(p.end_date || 'Belirtilmedi')}
-        </div>
-      </div>
-
-    </div>
-
-  </div>
-`).join('');
-  }
+    `;
+  }).join('');
+}
   async function createProgram(){
 
   const patient_id = document.getElementById('programPatient').value;
