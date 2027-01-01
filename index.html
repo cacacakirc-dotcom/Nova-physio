@@ -396,27 +396,111 @@ async function loadExercises(){
     return;
   }
 
-  list.innerHTML = data.map(e => {
+list.innerHTML = data.map(e => {
 
-    const image = e.image_url && /^https?:\/\//i.test(e.image_url)
-      ? `<img src="${escapeHtml(e.image_url)}" alt="${escapeHtml(e.name || 'Egzersiz')}" style="width:100%;height:180px;object-fit:cover;border-radius:12px;margin-bottom:14px;">`
-      : '';
-
-    const video = e.video_url && /^https?:\/\//i.test(e.video_url)
-      ? `<a href="${escapeHtml(e.video_url)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:12px;color:#159d91;font-weight:bold;text-decoration:none;">Egzersiz videosunu izle</a>`
-      : '';
-
-    return `
-      <div class="exercise-card">
-        ${image}
-        <h3>${escapeHtml(e.name || '')}</h3>
-        <p>${escapeHtml(e.description || '')}</p>
-        <small>${escapeHtml(e.body_region || '')}</small>
-        <small>${escapeHtml(e.difficulty || 'Başlangıç')}</small>
-        ${video}
-      </div>
+  const image = e.image_url && /^https?:\/\//i.test(e.image_url)
+    ? `
+      <img src="${escapeHtml(e.image_url)}"
+        alt="${escapeHtml(e.name || 'Egzersiz')}"
+        style="width:100%;height:190px;object-fit:cover;display:block;">
+    `
+    : `
+      <div style="
+        height:150px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        background:linear-gradient(135deg,#e8f5f4,#edf3f8);
+        font-size:48px;
+      ">🏃</div>
     `;
-  }).join('');
+
+  const video = e.video_url && /^https?:\/\//i.test(e.video_url)
+    ? `
+      <a href="${escapeHtml(e.video_url)}"
+        target="_blank"
+        rel="noopener noreferrer"
+        style="
+          display:flex;
+          align-items:center;
+          justify-content:center;
+          gap:8px;
+          margin-top:16px;
+          padding:12px;
+          border-radius:12px;
+          background:#e9f7f5;
+          color:#128f86;
+          font-weight:700;
+          text-decoration:none;
+          font-size:13px;
+        ">▶ Egzersiz videosunu izle</a>
+    `
+    : '';
+
+  return `
+    <div style="
+      background:white;
+      border:1px solid #e5eef1;
+      border-radius:20px;
+      overflow:hidden;
+      margin-bottom:18px;
+      box-shadow:0 7px 22px rgba(20,55,70,.06);
+    ">
+
+      ${image}
+
+      <div style="padding:19px;">
+
+        <h3 style="
+          color:#183b4b;
+          font-size:18px;
+          font-weight:750;
+          margin:0 0 12px;
+        ">
+          ${escapeHtml(e.name || 'İsimsiz Egzersiz')}
+        </h3>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:13px;">
+
+          <span style="
+            background:#e9f5f7;
+            color:#286477;
+            padding:7px 11px;
+            border-radius:20px;
+            font-size:12px;
+            font-weight:650;
+          ">
+            ${escapeHtml(e.body_region || 'Genel')}
+          </span>
+
+          <span style="
+            background:#e9f7f2;
+            color:#16866e;
+            padding:7px 11px;
+            border-radius:20px;
+            font-size:12px;
+            font-weight:650;
+          ">
+            ${escapeHtml(e.difficulty || 'Başlangıç')}
+          </span>
+
+        </div>
+
+        <p style="
+          color:#71838c;
+          font-size:14px;
+          line-height:1.7;
+          margin:0;
+        ">
+          ${escapeHtml(e.description || 'Bu egzersiz için henüz açıklama eklenmedi.')}
+        </p>
+
+        ${video}
+
+      </div>
+    </div>
+  `;
+}).join('');
 }
   async function loadPrograms(){
 
@@ -623,12 +707,79 @@ async function addPatient(){
   document.getElementById('count').textContent = data.length;
 
   document.getElementById('patientList').innerHTML =
-  data.map(p =>
-    '<div class="patient" onclick="openPatient(\'' + p.id + '\')">' +
-    '<b>' + escapeHtml(p.full_name || '') + '</b><br><small>' +
-    escapeHtml(p.phone || '') +
-    '</small></div>'
-  ).join('');
+  data.map(p => {
+    const name = p.full_name || 'İsimsiz Hasta';
+    const initials = name
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map(word => word.charAt(0).toLocaleUpperCase('tr'))
+      .join('');
+
+    return `
+      <div onclick="openPatient('${p.id}')"
+        style="
+          display:flex;
+          align-items:center;
+          gap:15px;
+          background:linear-gradient(145deg,#ffffff,#f7fbfc);
+          border:1px solid #e5eef1;
+          border-radius:18px;
+          padding:17px;
+          margin-bottom:13px;
+          cursor:pointer;
+          box-shadow:0 5px 18px rgba(20,55,70,.045);
+        ">
+
+        <div style="
+          width:54px;
+          height:54px;
+          min-width:54px;
+          border-radius:17px;
+          background:linear-gradient(145deg,#123b50,#159d91);
+          display:flex;
+          align-items:center;
+          justify-content:center;
+          color:white;
+          font-size:18px;
+          font-weight:700;
+        ">
+          ${escapeHtml(initials)}
+        </div>
+
+        <div style="flex:1;min-width:0;">
+          <div style="
+            color:#183b4b;
+            font-size:16px;
+            font-weight:700;
+            margin-bottom:6px;
+          ">
+            ${escapeHtml(name)}
+          </div>
+
+          <div style="color:#71838c;font-size:13px;margin-bottom:5px;">
+            ${escapeHtml(p.phone || 'Telefon bilgisi eklenmemiş')}
+          </div>
+
+          <div style="
+            color:#159d91;
+            font-size:12px;
+            font-weight:600;
+          ">
+            ${escapeHtml(p.diagnosis || 'Henüz tanı eklenmedi')}
+          </div>
+        </div>
+
+        <div style="
+          color:#159d91;
+          font-size:23px;
+          font-weight:500;
+          padding-left:4px;
+        ">›</div>
+
+      </div>
+    `;
+  }).join('');
 
   const patientSelect = document.getElementById('programPatient');
 
