@@ -542,9 +542,16 @@ async function loadPrograms(){
 
   const {data: programExercises} = await db
     .from('program_exercises')
-    .select('program_id')
+    .select('*')
     .in('program_id', programIds);
+const exerciseIds = [...new Set(
+  (programExercises || []).map(item => item.exercise_id)
+)];
 
+const {data: exerciseRecords} = await db
+  .from('exercises')
+  .select('*')
+  .in('id', exerciseIds);
   const patientMap = {};
   (patients || []).forEach(patient => {
     patientMap[patient.id] = patient.full_name;
@@ -556,11 +563,37 @@ async function loadPrograms(){
 
     const exerciseCount = (programExercises || [])
       .filter(item => item.program_id === p.id).length;
+const items = (programExercises || [])
+  .filter(item => item.program_id === p.id);
 
+const exerciseDetails = items.map(item => {
+  const ex = (exerciseRecords || [])
+    .find(x => x.id === item.exercise_id);
+
+  return `
+    <div style="
+      background:#f4f8fa;
+      padding:14px;
+      border-radius:12px;
+      margin-top:10px;
+    ">
+      <strong style="color:#183b4b;">
+        ${escapeHtml(ex ? ex.name : 'Egzersiz')}
+      </strong>
+      <p>Set: ${escapeHtml(String(item.sets ?? '-'))}</p>
+      <p>Tekrar: ${escapeHtml(String(item.repetitions ?? '-'))}</p>
+      <p>Bekleme: ${escapeHtml(String(item.hold_seconds ?? '-'))} saniye</p>
+      <p>Sıklık: ${escapeHtml(item.frequency || 'Belirtilmedi')}</p>
+      <p>Talimat: ${escapeHtml(item.instructions || 'Belirtilmedi')}</p>
+    </div>
+  `;
+}).join('');
     return `
-      <div style="
-        background:linear-gradient(145deg,#ffffff,#f7fbfc);
-        border:1px solid #e3edf0;
+      <div onclick="const d=this.querySelector('.program-details');d.style.display=d.style.display==='none'?'block':'none';"
+  style="
+  cursor:pointer;
+  background:linear-gradient(145deg,#ffffff,#f7fbfc);
+              border:1px solid #e3edf0;
         border-radius:20px;
         padding:20px;
         margin-bottom:16px;
@@ -637,7 +670,12 @@ async function loadPrograms(){
           </div>
 
         </div>
-
+<div class="program-details" style="display:none;margin-top:15px;">
+  <div style="font-weight:700;color:#183b4b;margin-bottom:8px;">
+    Program Egzersizleri
+  </div>
+  ${exerciseDetails}
+</div>
       </div>
     `;
   }).join('');
