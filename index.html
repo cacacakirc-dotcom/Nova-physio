@@ -597,6 +597,64 @@ async function addPatient(){
     return;
   }
 const assessment = data.assessment_data || {};
+    let exerciseHtml = '';
+
+const {data: assignedPrograms, error: programError} = await db
+  .from('programs')
+  .select('*')
+  .eq('patient_id', patientId);
+
+if(programError){
+  exerciseHtml = '<p>Program bilgileri alınamadı.</p>';
+} else if(!assignedPrograms || assignedPrograms.length === 0){
+  exerciseHtml = '<p style="color:#71838c;">Bu hastaya henüz egzersiz programı atanmadı.</p>';
+} else {
+  const programIds = assignedPrograms.map(p => p.id);
+
+  const {data: assignedExercises, error: exerciseError} = await db
+    .from('program_exercises')
+    .select('*')
+    .in('program_id', programIds);
+
+  if(exerciseError){
+    exerciseHtml = '<p>Egzersizler yüklenemedi.</p>';
+  } else {
+    const exerciseIds = [...new Set((assignedExercises || []).map(e => e.exercise_id))];
+
+    let exerciseRecords = [];
+
+    if(exerciseIds.length){
+      const {data, error} = await db
+        .from('exercises')
+        .select('*')
+        .in('id', exerciseIds);
+
+      if(!error) exerciseRecords = data || [];
+    }
+
+    exerciseHtml = assignedPrograms.map(program => {
+      const items = (assignedExercises || []).filter(e => e.program_id === program.id);
+
+      return `
+        <div style="background:#f3f7f9;padding:16px;border-radius:14px;margin:12px 0;">
+          <h3>${escapeHtml(program.title || 'Egzersiz Programı')}</h3>
+          ${items.map(item => {
+            const ex = exerciseRecords.find(x => x.id === item.exercise_id);
+            return `
+              <div style="background:white;padding:14px;border-radius:12px;margin-top:10px;">
+                <strong>${escapeHtml(ex ? ex.name : 'Egzersiz')}</strong>
+                <p>Set: ${item.sets} · Tekrar: ${item.repetitions}</p>
+                <p>Bekleme: ${item.hold_seconds} saniye</p>
+                <p>Sıklık: ${escapeHtml(item.frequency || 'Belirtilmedi')}</p>
+                <p>Talimat: ${escapeHtml(item.instructions || 'Belirtilmedi')}</p>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }).join('');
+  }
+}
   const oldProfile = document.getElementById('patientProfile');
 if(oldProfile) oldProfile.remove();
 
@@ -656,11 +714,11 @@ profile.innerHTML = `
 
 
 
-        <div style="background:white;padding:20px;border-radius:16px;margin-bottom:14px;">
-          <div style="color:#159d91;font-weight:bold;">EGZERSİZ PROGRAMI</div>
-          <h3>Egzersizler</h3>
-          <p style="color:#71838c;">Henüz egzersiz programı oluşturulmadı.</p>
-        </div>
+      <div style="background:white;padding:20px;border-radius:18px;margin-bottom:14px;border:1px solid #e8eff2;">
+  <div style="color:#159d91;font-weight:bold;font-size:13px;letter-spacing:1px;">NOVA PHYSIO · PROGRAM</div>
+  <h3 style="margin:12px 0;">Hastaya Atanan Egzersizler</h3>
+  ${exerciseHtml}
+</div>
 
         <div style="background:white;padding:20px;border-radius:16px;">
           <div style="color:#159d91;font-weight:bold;">GELİŞİM TAKİBİ</div>
