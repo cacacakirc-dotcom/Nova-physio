@@ -533,12 +533,90 @@ list.innerHTML = data.map(e => {
   }
 
   list.innerHTML = data.map(p => `
-    <div class="exercise-card">
-      <h3>${escapeHtml(p.title || '')}</h3>
-      <p>Başlangıç: ${escapeHtml(p.start_date || 'Belirtilmedi')}</p>
-      <p>Bitiş: ${escapeHtml(p.end_date || 'Belirtilmedi')}</p>
+  <div style="
+    background:linear-gradient(145deg,#ffffff,#f7fbfc);
+    border:1px solid #e3edf0;
+    border-radius:20px;
+    padding:20px;
+    margin-bottom:16px;
+    box-shadow:0 7px 22px rgba(20,55,70,.055);
+  ">
+
+    <div style="
+      display:flex;
+      align-items:center;
+      gap:13px;
+      margin-bottom:18px;
+    ">
+
+      <div style="
+        width:48px;
+        height:48px;
+        min-width:48px;
+        border-radius:15px;
+        background:linear-gradient(145deg,#123b50,#159d91);
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        color:white;
+        font-size:23px;
+      ">▤</div>
+
+      <div style="flex:1;min-width:0;">
+        <div style="
+          color:#183b4b;
+          font-size:17px;
+          font-weight:750;
+          overflow-wrap:anywhere;
+        ">
+          ${escapeHtml(p.title || 'İsimsiz Program')}
+        </div>
+        <div style="
+          color:#159d91;
+          font-size:12px;
+          font-weight:650;
+          margin-top:5px;
+        ">NOVA PHYSIO · EGZERSİZ PROGRAMI</div>
+      </div>
+
     </div>
-  `).join('');
+
+    <div style="
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    ">
+
+      <div style="
+        background:#edf6f8;
+        border-radius:13px;
+        padding:13px;
+      ">
+        <div style="color:#71838c;font-size:11px;margin-bottom:6px;">
+          BAŞLANGIÇ TARİHİ
+        </div>
+        <div style="color:#21495a;font-size:13px;font-weight:700;">
+          ${escapeHtml(p.start_date || 'Belirtilmedi')}
+        </div>
+      </div>
+
+      <div style="
+        background:#eaf7f3;
+        border-radius:13px;
+        padding:13px;
+      ">
+        <div style="color:#71838c;font-size:11px;margin-bottom:6px;">
+          BİTİŞ TARİHİ
+        </div>
+        <div style="color:#16866e;font-size:13px;font-weight:700;">
+          ${escapeHtml(p.end_date || 'Belirtilmedi')}
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+`).join('');
   }
   async function createProgram(){
 
