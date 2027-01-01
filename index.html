@@ -985,13 +985,22 @@ if(p.date_of_birth){
       </button>
     </div>
 
-  </div>
+</div>
 `;
-    ).join('');
-}
+  }).join('');
 
-window.novaPatients = data;
+  const patientSelect = document.getElementById('programPatient');
+
+  if(patientSelect){
+    patientSelect.innerHTML =
+      '<option value="">Hasta seçiniz</option>' +
+      data.map(p =>
+        `<option value="${escapeHtml(p.id)}">${escapeHtml(p.full_name || '')}</option>`
+      ).join('');
   }
+
+  window.novaPatients = data;
+}
   async function editPatient(patientId){
 
   const {data, error} = await db
