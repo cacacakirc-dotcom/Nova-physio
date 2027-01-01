@@ -731,6 +731,7 @@ function escapeHtml(s){
 return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
   async function login(){
+    alert('Login fonksiyonu çalışıyor!');
   const email = document.getElementById('email').value.trim();
   const password = document.getElementById('password').value;
   const message = document.getElementById('loginMessage');
