@@ -233,6 +233,9 @@ display:none;
   <label style="font-weight:600;color:#294653;">Hasta seçimi</label>
     <input
   id="programPatientSearch"
+      <div id="patientSearchResults"
+     style="display:none;margin-top:8px;background:white;border:1px solid #dce8eb;border-radius:12px;overflow:hidden;">
+  </div>
   type="text"
   placeholder="🔍 Hasta ismi yazarak ara..."
   oninput="filterPatientOptions()"
@@ -613,29 +616,58 @@ async function addPatient(){
   ).join('');
 
   const patientSelect = document.getElementById('programPatient');
+const patientSelect = document.getElementById('programPatient');
 
-  if(patientSelect){
-    patientSelect.innerHTML =
-      '<option value="">Hasta seçiniz</option>' +
-      data.map(p =>
-        `<option value="${escapeHtml(p.id)}">${escapeHtml(p.full_name || '')}</option>`
-      ).join('');
-  }
+if(patientSelect){
+  patientSelect.innerHTML =
+    '<option value="">Hasta seçiniz</option>' +
+    data.map(p =>
+      `<option value="${escapeHtml(p.id)}">${escapeHtml(p.full_name || '')}</option>`
+    ).join('');
 }
+
+window.novaPatients = data;
+
   function filterPatientOptions(){
   const search = document.getElementById('programPatientSearch').value
-    .toLocaleLowerCase('tr');
+    .toLocaleLowerCase('tr').trim();
 
-  const select = document.getElementById('programPatient');
+  const results = document.getElementById('patientSearchResults');
+  const patients = window.novaPatients || [];
 
-  Array.from(select.options).forEach((option, index) => {
-    if(index === 0) return;
-
-    option.hidden = !option.text
-      .toLocaleLowerCase('tr')
-      .includes(search);
-  });
+  if(!search){
+    results.style.display = 'none';
+    results.innerHTML = '';
+    return;
   }
+
+  const matches = patients.filter(p =>
+    (p.full_name || '').toLocaleLowerCase('tr').includes(search)
+  );
+
+  results.style.display = 'block';
+
+  if(matches.length === 0){
+    results.innerHTML = '<div style="padding:14px;color:#71838c;">Eşleşen hasta bulunamadı.</div>';
+    return;
+  }
+
+  results.innerHTML = matches.map(p => `
+    <div onclick="selectProgramPatient('${p.id}')"
+      style="padding:14px;border-bottom:1px solid #edf2f4;cursor:pointer;color:#294653;font-weight:600;">
+      👤 ${escapeHtml(p.full_name || '')}
+    </div>
+  `).join('');
+}
+
+function selectProgramPatient(patientId){
+  const patient = (window.novaPatients || []).find(p => p.id === patientId);
+  if(!patient) return;
+
+  document.getElementById('programPatient').value = patient.id;
+  document.getElementById('programPatientSearch').value = patient.full_name || '';
+  document.getElementById('patientSearchResults').style.display = 'none';
+}
   async function openPatient(patientId){
   const {data, error} = await db
     .from('patients')
