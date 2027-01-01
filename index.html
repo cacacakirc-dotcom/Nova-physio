@@ -231,6 +231,13 @@ display:none;
   </div>
 
   <label style="font-weight:600;color:#294653;">Hasta seçimi</label>
+    <input
+  id="programPatientSearch"
+  type="text"
+  placeholder="🔍 Hasta ismi yazarak ara..."
+  oninput="filterPatientOptions()"
+  style="width:100%;padding:14px;margin:8px 0;border:1px solid #dce8eb;border-radius:12px;background:#f8fbfc;box-sizing:border-box;"
+>
   <select id="programPatient" style="width:100%;padding:14px;margin:8px 0 20px;border:1px solid #dce8eb;border-radius:12px;background:white;">
     <option value="">Hasta seçiniz</option>
   </select>
@@ -615,6 +622,20 @@ async function addPatient(){
       ).join('');
   }
 }
+  function filterPatientOptions(){
+  const search = document.getElementById('programPatientSearch').value
+    .toLocaleLowerCase('tr');
+
+  const select = document.getElementById('programPatient');
+
+  Array.from(select.options).forEach((option, index) => {
+    if(index === 0) return;
+
+    option.hidden = !option.text
+      .toLocaleLowerCase('tr')
+      .includes(search);
+  });
+  }
   async function openPatient(patientId){
   const {data, error} = await db
     .from('patients')
