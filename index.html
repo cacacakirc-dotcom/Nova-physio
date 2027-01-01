@@ -173,10 +173,30 @@ display:none;
 <section id="patients" class="panel hidden">
 <h2>Hasta Yönetimi</h2>
 <label>Hasta adı soyadı</label>
+<label>Ad Soyad</label>
 <input id="patientName" placeholder="Örn. Ahmet Yılmaz">
+
 <label>Telefon</label>
-<input id="patientPhone" placeholder="Telefon numarası">
-<button class="primary" onclick="addPatient()">Hasta Ekle</button>
+<input id="patientPhone" type="tel" placeholder="05XX XXX XX XX">
+
+<label>Doğum Tarihi</label>
+<input id="patientBirth" type="date">
+
+<label>Cinsiyet</label>
+<select id="patientGender">
+  <option value="">Seçiniz</option>
+  <option value="Kadın">Kadın</option>
+  <option value="Erkek">Erkek</option>
+  <option value="Belirtmek istemiyor">Belirtmek istemiyor</option>
+</select>
+
+<label>E-posta</label>
+<input id="patientEmail" type="email" placeholder="ornek@email.com">
+
+<label>Meslek</label>
+<input id="patientOccupation" placeholder="Örn. Öğretmen">
+
+<button class="primary" onclick="addPatient()">Hasta Kaydet</button>
 <div id="patientList"></div>
 </section>
 <section id="programs" class="panel hidden">
@@ -803,8 +823,13 @@ const exerciseDetails = items.map(item => {
   }
 
 async function addPatient(){
-  let name = document.getElementById('patientName').value.trim();
-  let phone = document.getElementById('patientPhone').value.trim();
+
+  const name = document.getElementById('patientName').value.trim();
+  const phone = document.getElementById('patientPhone').value.trim();
+  const date_of_birth = document.getElementById('patientBirth').value || null;
+  const gender = document.getElementById('patientGender').value;
+  const email = document.getElementById('patientEmail').value.trim();
+  const occupation = document.getElementById('patientOccupation').value.trim();
 
   if(!name){
     alert('Hasta adını girin.');
@@ -821,18 +846,28 @@ async function addPatient(){
   const {error} = await db.from('patients').insert({
     clinician_id: user.id,
     full_name: name,
-    phone: phone
+    phone: phone,
+    date_of_birth: date_of_birth,
+    gender: gender,
+    email: email,
+    occupation: occupation
   });
 
   if(error){
     alert('Hasta kaydedilemedi: ' + error.message);
     return;
   }
+
   await loadPatients();
 
   alert('Hasta başarıyla kaydedildi!');
+
   document.getElementById('patientName').value = '';
   document.getElementById('patientPhone').value = '';
+  document.getElementById('patientBirth').value = '';
+  document.getElementById('patientGender').value = '';
+  document.getElementById('patientEmail').value = '';
+  document.getElementById('patientOccupation').value = '';
 }
   async function loadPatients(){
   const {data, error} = await db
@@ -849,6 +884,22 @@ async function addPatient(){
   document.getElementById('patientList').innerHTML =
   data.map(p => {
     const name = p.full_name || 'İsimsiz Hasta';
+    let ageText = 'Yaş bilgisi eklenmemiş';
+
+if(p.date_of_birth){
+  const birth = new Date(p.date_of_birth + 'T00:00:00');
+  const today = new Date();
+
+  let age = today.getFullYear() - birth.getFullYear();
+
+  const monthDiff = today.getMonth() - birth.getMonth();
+
+  if(monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())){
+    age--;
+  }
+
+  ageText = age + ' yaş';
+}
     const initials = name
       .split(' ')
       .filter(Boolean)
@@ -900,7 +951,9 @@ async function addPatient(){
           <div style="color:#71838c;font-size:13px;margin-bottom:5px;">
             ${escapeHtml(p.phone || 'Telefon bilgisi eklenmemiş')}
           </div>
-
+<div style="font-size:12px;color:#718795;margin-top:4px;">
+  ${escapeHtml(ageText)} · ${escapeHtml(p.gender || 'Cinsiyet belirtilmemiş')}
+</div>
           <div style="
             color:#159d91;
             font-size:12px;
