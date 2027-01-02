@@ -1470,6 +1470,19 @@ if(p.date_of_birth){
         style="border:0;background:#fff0ef;color:#d45d56;border-radius:9px;padding:8px 10px;font-size:11px;font-weight:700;">
         Sil
       </button>
+      <button onclick="event.stopPropagation();generatePatientCode('${p.id}')"
+  style="
+    border:0;
+    background:linear-gradient(135deg,#123b50,#159d91);
+    color:white;
+    border-radius:9px;
+    padding:9px 10px;
+    font-size:11px;
+    font-weight:700;
+    cursor:pointer;
+  ">
+  ✉️ Kayıt Daveti
+</button>
     </div>
 
 </div>
@@ -1870,6 +1883,34 @@ document.getElementById('programs').classList.add('hidden');
   }
 
   message.textContent = "Şifren başarıyla güncellendi.";
+  }
+  async function generatePatientCode(patientId){
+
+  if(!confirm('Bu hasta için kayıt kodu oluşturulsun mu?')) return;
+
+  const {data, error} = await db.functions.invoke(
+    'patient-code-create',
+    {
+      body: { patient_id: patientId }
+    }
+  );
+
+  if(error){
+    alert('Kayıt kodu oluşturulamadı: ' + error.message);
+    return;
+  }
+
+  if(!data || !data.success){
+    alert(data?.error || 'Bir hata oluştu.');
+    return;
+  }
+
+  alert(
+    'Kayıt kodu oluşturuldu!\n\n' +
+    'Hasta: ' + data.patient_name + '\n' +
+    'Kod: ' + data.code + '\n\n' +
+    'Geçerlilik: 24 saat'
+  );
   }
 </script>
 </body>
