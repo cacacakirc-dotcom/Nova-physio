@@ -1884,23 +1884,37 @@ document.getElementById('programs').classList.add('hidden');
 
   message.textContent = "Şifren başarıyla güncellendi.";
   }
-  async function generatePatientCode(patientId){
+  
+async function generatePatientCode(patientId) {
+  if (!confirm('Bu hasta için kayıt kodu oluşturulsun mu?')) return;
 
-  if(!confirm('Bu hasta için kayıt kodu oluşturulsun mu?')) return;
-
-  const {data, error} = await db.functions.invoke(
+  const { data, error } = await db.functions.invoke(
     'patient-code-create',
     {
       body: { patient_id: patientId }
     }
   );
 
-  if(error){
-    alert('Kayıt kodu oluşturulamadı: ' + error.message);
+  if (error) {
+    let details = error.message;
+
+    try {
+      if (error.context) {
+        const response = error.context;
+        const body = await response.clone().text();
+
+        details += '\nHTTP Durumu: ' + response.status;
+        details += '\nSunucu yanıtı: ' + body;
+      }
+    } catch (e) {
+      details += '\nHata ayrıntısı okunamadı.';
+    }
+
+    alert('Kayıt kodu oluşturulamadı:\n\n' + details);
     return;
   }
 
-  if(!data || !data.success){
+  if (!data || !data.success) {
     alert(data?.error || 'Bir hata oluştu.');
     return;
   }
@@ -1911,7 +1925,8 @@ document.getElementById('programs').classList.add('hidden');
     'Kod: ' + data.code + '\n\n' +
     'Geçerlilik: 24 saat'
   );
-  }
+}
+
 </script>
 </body>
 </html>
