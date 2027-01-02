@@ -130,6 +130,118 @@ display:none;
   #exerciseList{grid-template-columns:1fr}
 }
 </style>
+  /* NOVA PHYSIO - MEDIA UPLOAD */
+
+.media-upload-section {
+  margin-top: 28px;
+}
+
+.media-upload-section > p {
+  color: #82909b;
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+.media-upload-card {
+  background: linear-gradient(145deg, #ffffff, #f5f9fa);
+  border: 1px solid #e5edef;
+  border-radius: 20px;
+  padding: 20px;
+  margin: 16px 0;
+  box-shadow: 0 5px 18px rgba(20, 60, 70, 0.04);
+}
+
+.media-upload-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 17px;
+}
+
+.media-upload-heading > span {
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e8f5f3;
+  border-radius: 13px;
+  font-size: 21px;
+}
+
+.media-upload-heading strong {
+  display: block;
+  color: #203c43;
+  font-size: 15px;
+}
+
+.media-upload-heading small {
+  display: block;
+  color: #84949a;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.media-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 125px;
+  border: 1.5px dashed #9bc9c4;
+  background: #f2f9f8;
+  border-radius: 15px;
+  cursor: pointer;
+  text-align: center;
+  padding: 18px;
+  transition: 0.2s;
+}
+
+.media-dropzone:active {
+  background: #e5f3f0;
+}
+
+.media-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #dcefeb;
+  color: #258d83;
+  font-size: 25px;
+  display: grid;
+  place-items: center;
+}
+
+.media-dropzone strong {
+  color: #287f78;
+  font-size: 14px;
+}
+
+.media-dropzone small {
+  color: #87979b;
+  font-size: 11px;
+}
+
+.media-upload-card input[type="url"] {
+  margin-top: 14px;
+  border-radius: 11px;
+  background: white;
+  border: 1px solid #e0e9eb;
+  padding: 13px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.media-preview {
+  width: 100%;
+  max-height: 220px;
+  object-fit: contain;
+  border-radius: 13px;
+  margin-top: 14px;
+  background: #edf3f4;
+}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -222,11 +334,66 @@ display:none;
   <option>İleri</option>
 </select>
 
-<label>Egzersiz görseli bağlantısı</label>
-<input id="exerciseImage" type="url" placeholder="https://...">
+<div class="media-upload-section">
 
-<label>Egzersiz video bağlantısı</label>
-<input id="exerciseVideo" type="url" placeholder="https://...">
+  <h3>Egzersiz Medyaları</h3>
+  <p>Hastalarına egzersizleri görsel ve video ile anlat.</p>
+
+  <!-- GÖRSEL -->
+  <div class="media-upload-card">
+    <div class="media-upload-heading">
+      <span>🖼️</span>
+      <div>
+        <strong>Egzersiz Görseli</strong>
+        <small>Hareketin doğru uygulanışını göster</small>
+      </div>
+    </div>
+
+    <label class="media-dropzone" for="exerciseImageFile">
+      <span class="media-icon">＋</span>
+      <strong>Fotoğraf seç veya yükle</strong>
+      <small>JPG, PNG · Maksimum 50 MB</small>
+    </label>
+
+    <input id="exerciseImageFile" type="file"
+      accept="image/jpeg,image/png,image/webp"
+      onchange="uploadExerciseMedia('image',this)"
+      hidden>
+
+    <div id="exerciseImagePreview"></div>
+
+    <input id="exerciseImage" type="url"
+      placeholder="Veya görsel bağlantısını yapıştır">
+  </div>
+
+  <!-- VİDEO -->
+  <div class="media-upload-card">
+    <div class="media-upload-heading">
+      <span>🎬</span>
+      <div>
+        <strong>Egzersiz Videosu</strong>
+        <small>Egzersizin uygulamalı anlatımı</small>
+      </div>
+    </div>
+
+    <label class="media-dropzone" for="exerciseVideoFile">
+      <span class="media-icon">＋</span>
+      <strong>Video seç veya yükle</strong>
+      <small>MP4, WebM · Maksimum 50 MB</small>
+    </label>
+
+    <input id="exerciseVideoFile" type="file"
+      accept="video/mp4,video/webm"
+      onchange="uploadExerciseMedia('video',this)"
+      hidden>
+
+    <div id="exerciseVideoPreview"></div>
+
+    <input id="exerciseVideo" type="url"
+      placeholder="Veya video bağlantısını yapıştır">
+  </div>
+
+</div>
 
     <button class="primary" onclick="saveExercise()">Egzersizi Kaydet</button>
   </div>
@@ -821,7 +988,66 @@ const exerciseDetails = items.map(item => {
 
   await loadExercises();
   }
+async function uploadExerciseMedia(type, input) {
+  const file = input.files[0];
 
+  if (!file) return;
+
+  if (file.size > 50 * 1024 * 1024) {
+    alert('Dosya 50 MB sınırını aşamaz.');
+    input.value = '';
+    return;
+  }
+
+  const allowed = type === 'image'
+    ? ['image/jpeg', 'image/png', 'image/webp']
+    : ['video/mp4', 'video/webm'];
+
+  if (!allowed.includes(file.type)) {
+    alert('Desteklenmeyen dosya türü.');
+    input.value = '';
+    return;
+  }
+
+  const ext = file.name.split('.').pop().toLowerCase();
+  const path = `${type}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
+
+  const { data, error } = await db.storage
+    .from('exercise-media')
+    .upload(path, file, {
+      cacheControl: '3600',
+      upsert: false
+    });
+
+  if (error) {
+    alert('Yükleme başarısız: ' + error.message);
+    return;
+  }
+
+  const { data: urlData } = db.storage
+    .from('exercise-media')
+    .getPublicUrl(data.path);
+
+  const url = urlData.publicUrl;
+
+  document.getElementById(
+    type === 'image' ? 'exerciseImage' : 'exerciseVideo'
+  ).value = url;
+
+  const preview = document.getElementById(
+    type === 'image' ? 'exerciseImagePreview' : 'exerciseVideoPreview'
+  );
+
+  if (type === 'image') {
+    preview.innerHTML =
+      `<img class="media-preview" src="${url}" alt="Egzersiz görseli">`;
+  } else {
+    preview.innerHTML =
+      `<video class="media-preview" controls playsinline src="${url}"></video>`;
+  }
+
+  alert('Dosya başarıyla yüklendi!');
+        }
 async function addPatient(){
 
   const name = document.getElementById('patientName').value.trim();
