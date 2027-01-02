@@ -241,6 +241,70 @@ display:none;
   margin-top: 14px;
   background: #edf3f4;
 }
+  
+/* NOVA PHYSIO - EXERCISE FILTER */
+
+.exercise-filter-box {
+  background: linear-gradient(145deg, #ffffff, #f4faf9);
+  border: 1px solid #e1eeec;
+  border-radius: 22px;
+  padding: 20px;
+  margin: 20px 0 24px;
+  box-shadow: 0 8px 24px rgba(20, 65, 70, 0.06);
+}
+
+.exercise-filter-box input,
+.exercise-filter-box select {
+  width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #e0eae9;
+  border-radius: 13px;
+  background: #ffffff;
+  color: #294653;
+  font-size: 14px;
+  outline: none;
+}
+
+.exercise-filter-box input:focus,
+.exercise-filter-box select:focus {
+  border-color: #48aaa0;
+  box-shadow: 0 0 0 3px rgba(72, 170, 160, 0.12);
+}
+
+.exercise-filter-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 13px;
+}
+
+.exercise-filter-box button {
+  width: 100%;
+  margin-top: 13px;
+  padding: 13px;
+  border: 0;
+  border-radius: 13px;
+  background: #e5f4f1;
+  color: #21877e;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.exercise-filter-box button:active {
+  background: #d4ebe6;
+  transform: scale(0.99);
+}
+
+@media (max-width: 480px) {
+  .exercise-filter-row {
+    grid-template-columns: 1fr;
+  }
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -399,7 +463,45 @@ display:none;
   </div>
 
   <h3>Egzersizlerim</h3>
-  <div id="exerciseList"></div>
+
+<div class="exercise-filter-box">
+
+  <input
+    type="text"
+    id="exerciseSearch"
+    placeholder="🔍 Egzersiz adı ara..."
+    oninput="filterExerciseCards()"
+  >
+
+  <div class="exercise-filter-row">
+
+    <select id="regionFilter" onchange="filterExerciseCards()">
+      <option value="">Tüm vücut bölgeleri</option>
+      <option value="Diz">Diz</option>
+      <option value="Omuz">Omuz</option>
+      <option value="Bel">Bel</option>
+      <option value="Boyun">Boyun</option>
+      <option value="Kalça">Kalça</option>
+      <option value="Ayak">Ayak</option>
+      <option value="Genel">Genel</option>
+    </select>
+
+    <select id="difficultyFilter" onchange="filterExerciseCards()">
+      <option value="">Tüm seviyeler</option>
+      <option value="Başlangıç">Başlangıç</option>
+      <option value="Orta">Orta</option>
+      <option value="İleri">İleri</option>
+    </select>
+
+  </div>
+
+  <button type="button" onclick="clearExerciseFilters()">
+    Filtreleri Temizle
+  </button>
+
+</div>
+
+<div id="exerciseList"></div>
 </section>
   <section id="patientPrograms" class="panel hidden">
 
@@ -625,9 +727,13 @@ list.innerHTML = data.map(e => {
     : '';
 
   return `
-    <div style="
-      background:white;
-      border:1px solid #e5eef1;
+    <div class="exercise-card"
+  data-name="${escapeHtml(e.name || '')}"
+  data-region="${escapeHtml(e.body_region || 'Genel')}"
+  data-difficulty="${escapeHtml(e.difficulty || 'Başlangıç')}"
+  style="
+    background:white;
+    border:1px solid #e5eef1;
       border-radius:20px;
       overflow:hidden;
       margin-bottom:18px;
@@ -722,6 +828,52 @@ list.innerHTML = data.map(e => {
     </div>
   `;
 }).join('');
+}
+  function filterExerciseCards() {
+  const search = document.getElementById('exerciseSearch').value
+    .toLocaleLowerCase('tr-TR').trim();
+
+  const region = document.getElementById('regionFilter').value;
+  const difficulty = document.getElementById('difficultyFilter').value;
+
+  const cards = document.querySelectorAll('.exercise-card');
+  let visibleCount = 0;
+
+  cards.forEach(card => {
+    const name = (card.dataset.name || '').toLocaleLowerCase('tr-TR');
+    const cardRegion = card.dataset.region || '';
+    const cardDifficulty = card.dataset.difficulty || '';
+
+    const matches =
+      name.includes(search) &&
+      (!region || cardRegion === region) &&
+      (!difficulty || cardDifficulty === difficulty);
+
+    card.style.display = matches ? '' : 'none';
+
+    if (matches) visibleCount++;
+  });
+
+  let message = document.getElementById('exerciseNoResults');
+
+  if (!message) {
+    message = document.createElement('p');
+    message.id = 'exerciseNoResults';
+    message.textContent = 'Aradığın kriterlere uygun egzersiz bulunamadı.';
+    message.style.cssText = 'text-align:center;color:#82949a;padding:25px;';
+    document.getElementById('exerciseList').appendChild(message);
+  }
+
+  message.style.display =
+    cards.length > 0 && visibleCount === 0 ? 'block' : 'none';
+}
+
+function clearExerciseFilters() {
+  document.getElementById('exerciseSearch').value = '';
+  document.getElementById('regionFilter').value = '';
+  document.getElementById('difficultyFilter').value = '';
+
+  filterExerciseCards();
 }
 async function loadPrograms(){
 
