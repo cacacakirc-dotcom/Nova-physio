@@ -682,7 +682,41 @@ list.innerHTML = data.map(e => {
           ${escapeHtml(e.description || 'Bu egzersiz için henüz açıklama eklenmedi.')}
         </p>
 
-        ${video}
+              ${video}
+
+        <div style="
+          display:flex;
+          gap:10px;
+          margin-top:20px;
+        ">
+          <button onclick="editExercise('${e.id}')"
+            style="
+              flex:1;
+              padding:12px;
+              border:0;
+              border-radius:12px;
+              background:#e9f5f3;
+              color:#21877e;
+              font-weight:700;
+              cursor:pointer;
+            ">
+            ✏️ Düzenle
+          </button>
+
+          <button onclick="deleteExercise('${e.id}')"
+            style="
+              flex:1;
+              padding:12px;
+              border:0;
+              border-radius:12px;
+              background:#fff0f0;
+              color:#d65353;
+              font-weight:700;
+              cursor:pointer;
+            ">
+            🗑️ Sil
+          </button>
+        </div>
 
       </div>
     </div>
@@ -951,7 +985,10 @@ const exerciseDetails = items.map(item => {
   document.getElementById('exerciseFrequency').value = '';
   document.getElementById('exerciseInstructions').value = '';
   }
-  async function saveExercise(){
+  
+let editingExerciseId = null;
+
+async function saveExercise(){
   const name = document.getElementById('exerciseName').value.trim();
   const description = document.getElementById('exerciseDescription').value.trim();
   const body_region = document.getElementById('exerciseRegion').value.trim();
@@ -964,30 +1001,102 @@ const exerciseDetails = items.map(item => {
     return;
   }
 
-  const {error} = await db.from('exercises').insert({
+  const exerciseData = {
     name,
     description,
     body_region,
     difficulty,
     image_url,
     video_url
-  });
+  };
+
+  let error;
+
+  if(editingExerciseId){
+    ({error} = await db.from('exercises')
+      .update(exerciseData)
+      .eq('id', editingExerciseId));
+  } else {
+    ({error} = await db.from('exercises')
+      .insert(exerciseData));
+  }
 
   if(error){
-    alert('Egzersiz kaydedilemedi: ' + error.message);
+    alert('İşlem başarısız: ' + error.message);
     return;
   }
 
-  alert('Egzersiz başarıyla kaydedildi!');
+  alert(editingExerciseId
+    ? 'Egzersiz güncellendi!'
+    : 'Egzersiz başarıyla kaydedildi!');
+
+  editingExerciseId = null;
 
   document.getElementById('exerciseName').value = '';
   document.getElementById('exerciseDescription').value = '';
   document.getElementById('exerciseRegion').value = '';
   document.getElementById('exerciseImage').value = '';
   document.getElementById('exerciseVideo').value = '';
+  document.getElementById('exerciseImagePreview').innerHTML = '';
+  document.getElementById('exerciseVideoPreview').innerHTML = '';
 
   await loadExercises();
+}
+
+async function editExercise(id){
+  const {data, error} = await db
+    .from('exercises')
+    .select('*')
+    .eq('id', id)
+    .single();
+
+  if(error){
+    alert('Egzersiz bilgileri alınamadı: ' + error.message);
+    return;
   }
+
+  editingExerciseId = id;
+
+  document.getElementById('exerciseName').value = data.name || '';
+  document.getElementById('exerciseDescription').value = data.description || '';
+  document.getElementById('exerciseRegion').value = data.body_region || '';
+  document.getElementById('exerciseDifficulty').value = data.difficulty || 'Başlangıç';
+  document.getElementById('exerciseImage').value = data.image_url || '';
+  document.getElementById('exerciseVideo').value = data.video_url || '';
+
+  document.getElementById('exerciseImagePreview').innerHTML =
+    data.image_url ? `<img class="media-preview" src="${escapeHtml(data.image_url)}">` : '';
+
+  document.getElementById('exerciseVideoPreview').innerHTML =
+    data.video_url ? `<video class="media-preview" controls src="${escapeHtml(data.video_url)}"></video>` : '';
+
+  document.getElementById('exerciseName').scrollIntoView({
+    behavior:'smooth',
+    block:'center'
+  });
+
+  alert('Bilgileri değiştirebilir, ardından Egzersizi Kaydet butonuna basabilirsin.');
+}
+
+async function deleteExercise(id){
+  if(!confirm('Bu egzersizi silmek istediğine emin misin?')){
+    return;
+  }
+
+  const {error} = await db
+    .from('exercises')
+    .delete()
+    .eq('id', id);
+
+  if(error){
+    alert('Egzersiz silinemedi: ' + error.message);
+    return;
+  }
+
+  alert('Egzersiz silindi.');
+  await loadExercises();
+}
+
 async function uploadExerciseMedia(type, input) {
   const file = input.files[0];
 
